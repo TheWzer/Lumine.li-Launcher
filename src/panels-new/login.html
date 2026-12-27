@@ -1,0 +1,39 @@
+<section class="screen login" id="screen-login">
+  <div class="login-hero">
+    <div class="eyebrow">Приватный сервер</div>
+    <h1>Lumine.li</h1>
+    <p>Тихий вечер, свой мир и люди, которых вы знаете. Войдите, чтобы продолжить.</p>
+    <div class="hero-stats">
+      <div><b id="total-online">—</b><span>игроков онлайн</span></div>
+      <div><b id="total-servers">—</b><span>профиля</span></div>
+      <div><b id="launcher-version-login">—</b><span>версия лаунчера</span></div>
+    </div>
+  </div>
+  <div class="login-side">
+    <form class="card login-card panel" id="login-form">
+      <img class="card-mark" src="assets/images/center-logo.svg" alt="">
+      <h2>Вход</h2>
+      <p class="card-sub">Используйте данные аккаунта Lumine.li</p>
+      <label class="field">
+        <span>Логин или e-mail</span>
+        <input id="email-input" placeholder="nickname" autocomplete="off">
+      </label>
+      <label class="field">
+        <span>Пароль</span>
+        <input id="password-input" type="password" placeholder="••••••••">
+      </label>
+      <div class="info-login" style="display:block;color:#ff6b6b;font-size:11px;margin:8px 0"></div>
+      <div class="field-row">
+        <label class="check">
+          <input type="checkbox" id="remember-checkbox" checked>
+          <i></i>Запомнить меня
+        </label>
+        <a class="link" id="forgot-password-link">Забыли пароль?</a>
+      </div>
+      <div class="info-login" style="display:none;color:#ff6b6b;font-size:11px;margin:8px 0"></div>
+      <button class="btn btn-primary btn-block" id="login-btn" type="submit">Войти</button>
+      <div class="card-foot">Нет аккаунта? <a class="link" id="new-user-link">Создать</a></div>
+    </form>
+    <div class="login-note">Лаунчер не хранит пароль — только токен сессии.</div>
+  </div>
+</section>

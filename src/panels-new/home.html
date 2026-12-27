@@ -1,0 +1,113 @@
+<section class="screen home" id="screen-home">
+  <div class="home">
+    <!-- Sidebar -->
+    <aside class="sidebar panel">
+      <div class="sb-brand">
+        <img src="assets/images/center-logo.svg" alt="">
+        <span>Lumine.li</span>
+      </div>
+      <nav class="nav">
+        <a class="nav-item active" href="https://lumine.li" target="_blank">
+          <svg class="ico"><use href="#i-home"/></svg>Главная
+        </a>
+        <a class="nav-item" href="https://lumine.li/news" target="_blank">
+          <svg class="ico"><use href="#i-news"/></svg>Новости
+        </a>
+        <a class="nav-item" href="https://lumine.li/shop" target="_blank">
+          <svg class="ico"><use href="#i-cart"/></svg>Магазин
+        </a>
+        <a class="nav-item" href="https://lumine.li/wiki" target="_blank">
+          <svg class="ico"><use href="#i-book"/></svg>Вики
+        </a>
+        <a class="nav-item" href="https://lumine.li/support" target="_blank">
+          <svg class="ico"><use href="#i-chat"/></svg>Поддержка
+        </a>
+      </nav>
+      <div class="nav-label">Лаунчер</div>
+      <nav class="nav">
+        <a class="nav-item" id="nav-settings">
+          <svg class="ico"><use href="#i-settings"/></svg>Настройки
+        </a>
+      </nav>
+      <div class="sb-spacer"></div>
+      <div class="player-card" id="player-card-btn" title="Открыть профиль">
+        <img class="head" id="player-avatar" src="" alt="">
+        <div class="player-meta">
+          <b class="player-name">Player</b>
+          <span class="player-role-text">User</span>
+        </div>
+        <svg class="ico" style="width:14px;height:14px;opacity:.4">
+          <use href="#i-chevron"/>
+        </svg>
+      </div>
+    </aside>
+
+    <div class="home-main">
+      <div class="home-top">
+        <!-- Hero Section -->
+        <section class="hero panel">
+          <div class="hero-top">
+            <div>
+              <div class="eyebrow">Выбранный сервер</div>
+              <h2 id="hero-name">Alfheim Online</h2>
+              <p class="hero-desc" id="hero-desc">Фэнтези-мир с кланами, рейдами и живой экономикой.</p>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <button class="btn btn-primary play-btn" id="play-btn">
+              <svg class="ico"><use href="#i-play"/></svg>Играть
+            </button>
+          </div>
+        </section>
+
+        <!-- Server Status -->
+        <section class="status panel">
+          <div class="section-head">
+            <h3>Онлайн</h3>
+            <span class="chip status-chip">
+              <span class="dot"></span>сервер онлайн
+            </span>
+          </div>
+          <div class="status-num" id="status-online">
+            0<small> / 500</small>
+          </div>
+          <div class="server-details">
+            <div class="capacity-head">
+              <span>Заполненность сервера</span>
+              <b id="server-capacity-value">0%</b>
+            </div>
+            <div class="capacity-track" aria-label="Заполненность сервера">
+              <div class="capacity-fill" id="server-capacity-fill"></div>
+            </div>
+            <div class="server-meta">
+              <div>
+                <span>Версия</span>
+                <b id="server-version">—</b>
+              </div>
+              <div>
+                <span>Ping</span>
+                <b id="server-ping">—</b>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Servers List -->
+      <div class="servers" id="servers-list">
+        <!-- Servers will be dynamically injected here -->
+      </div>
+
+      <!-- News Section -->
+      <section class="news panel">
+        <div class="section-head">
+          <h3>Новости</h3>
+          <a class="link" href="https://lumine.li/news" target="_blank">Все новости →</a>
+        </div>
+        <div class="news-list" id="news-list">
+          <!-- News will be dynamically injected here -->
+        </div>
+      </section>
+    </div>
+  </div>
+</section>

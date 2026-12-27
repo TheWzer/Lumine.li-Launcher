@@ -1,0 +1,15 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Lumine.li",
+  "version": "4.1.5",
+  "identifier": "com.lumine.launcher",
+  "build": { "frontendDist": "../src" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [{
+      "title": "Lumine.li", "width": 1280, "height": 720,
+      "resizable": false, "decorations": false, "url": "shell.html"
+    }]
+  },
+  "bundle": { "active": true, "targets": "all", "icon": ["icons/icon.png", "icons/icon.ico", "icons/icon.icns"] }
+}

@@ -1,0 +1,279 @@
+/* Game Console and Download Progress Styles */
+
+/* Download Overlay - отдельное окно для загрузки файлов */
+#download-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.75);
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+#download-overlay.visible {
+    display: flex;
+}
+
+.download-modal {
+    width: 512px;
+    background: #242424;
+    border-radius: 24px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8);
+    padding: 28px 36px 36px;
+}
+
+.download-header {
+    padding: 0 0 36px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.download-title {
+    font: 600 17px/1.2 'Poppins', sans-serif;
+    color: #ffffff;
+    letter-spacing: -0.01em;
+}
+
+.download-close-btn {
+    position: absolute;
+    right: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.06);
+    border: none;
+    color: #ffffff;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 300;
+    line-height: 1;
+}
+
+.download-close-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.download-server-info {
+    padding: 0 0 44px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.download-server-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 20px;
+    background: #000000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.download-server-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.download-server-name {
+    font: 600 18px/1.2 'Poppins', sans-serif;
+    color: #ffffff;
+    text-align: center;
+    letter-spacing: -0.01em;
+}
+
+.download-progress-section {
+    padding: 0;
+}
+
+.download-status {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    font: 400 14px/1 'Poppins', sans-serif;
+}
+
+#download-status-text {
+    color: rgba(255, 255, 255, 0.65);
+}
+
+#download-speed-text {
+    color: rgba(255, 255, 255, 0.4);
+}
+
+.download-progress-bar {
+    width: 100%;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    overflow: visible;
+    position: relative;
+}
+
+.download-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #00D4C9;
+    border-radius: 8px;
+    transition: width 0.3s ease;
+}
+
+.download-progress-fill::after {
+    display: none;
+}
+
+/* Game Console Overlay - отдельное окно для консоли запуска */
+
+#game-console-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.75);
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+#game-console-overlay.visible {
+    display: flex;
+}
+
+.console-container {
+    width: 90%;
+    max-width: 900px;
+    height: 80%;
+    max-height: 600px;
+    background: #1a1a1a;
+    border-radius: 24px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.console-header {
+    padding: 28px 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.console-title {
+    font: 600 17px/1.2 'Poppins', sans-serif;
+    color: #ffffff;
+    letter-spacing: -0.01em;
+}
+
+.console-title::before {
+    display: none;
+}
+
+.console-close-btn {
+    position: absolute;
+    right: 36px;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.06);
+    border: none;
+    color: #ffffff;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 300;
+    line-height: 1;
+}
+
+.console-close-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* Console Output Section */
+.console-output {
+    flex: 1;
+    padding: 24px 36px;
+    overflow-y: auto;
+    font: 400 13px/1.6 'JetBrains Mono', 'Consolas', monospace;
+    color: #e0e0e2;
+    background: #1a1a1a;
+}
+
+.console-output::-webkit-scrollbar {
+    width: 8px;
+}
+
+.console-output::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.console-output::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+}
+
+.console-output::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.console-line {
+    margin-bottom: 4px;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.console-line.info {
+    color: #00D4C9;
+}
+
+.console-line.success {
+    color: #00d4aa;
+}
+
+.console-line.warn {
+    color: #ffa726;
+}
+
+.console-line.error {
+    color: #ff6b6b;
+}
+
+.console-line.debug {
+    color: #b388ff;
+}
+
+.console-timestamp {
+    color: rgba(240, 240, 242, 0.4);
+    margin-right: 8px;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}

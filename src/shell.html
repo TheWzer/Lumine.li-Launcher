@@ -1,0 +1,506 @@
+<!doctype html><html lang="ru"><head><meta charset="UTF-8"><title>Lumine.li Launcher</title>
+<link rel="stylesheet" href="assets/css/launcher-new.css">
+<link rel="stylesheet" href="assets/css/panels/game-console.css">
+<link rel="stylesheet" href="assets/css/tauri-ui.css"></head><body>
+
+<!-- SVG Icons -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.6V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.6"/></symbol>
+  <symbol id="i-news" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 9h6M7 13h10M7 17h5"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9.5" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/><path d="M3 4h2.2l2.3 11h11L21 7.2H6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M4 17.5h16"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20.5 12a8 8 0 0 1-8 8H8l-4.5 2.5V12a8 8 0 0 1 8-8h1a8 8 0 0 1 8 8z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5.2 20a7 7 0 0 1 13.6 0"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7.5h9M20 7.5h0M4 12h3M16 12h4M4 16.5h11M20 16.5h0"/><circle cx="16" cy="7.5" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="16.5" r="2"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 4h3.5A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5H14"/><path d="M10 16.5 5.5 12 10 7.5"/><path d="M5.5 12H15"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 5.5 15.5 12 9 18.5"/></symbol>
+  <symbol id="i-min" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+  <symbol id="i-max" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-cape" viewBox="0 0 24 24"><path d="M8.5 3.5h7l2.5 3.5v13.5h-12V7z"/><path d="M8.5 3.5V7h7V3.5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.7l2 2.5h7.3A2.5 2.5 0 0 1 21 10v7.5A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5 18.5 12 8 18.5z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M7.5 10l2.5 2.5L7.5 15M13.5 15H17"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.2 19.5 6v6c0 4.7-3.2 7.3-7.5 8.8C7.7 19.3 4.5 16.7 4.5 12V6z"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h8M18 7h2M4 12h2M12 12h8M4 17h10M20 17h0"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.3 0 1.8-.9 1.8-1.9 0-1.4 1-1.9 2.2-1.9h1.6A3.4 3.4 0 0 0 21 13.8C21 7.8 17 3 12 3z"/><circle cx="8" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="16" cy="10" r="1.1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 3.2 20 7.6v8.8L12 20.8 4 16.4V7.6z"/><path d="M4 7.6 12 12l8-4.4M12 12v8.8"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.6"/></symbol>
+</svg>
+
+<div class="app">
+  <!-- Background -->
+  <div class="bg"><img id="bg-image" src="assets/images/background.png" alt=""></div>
+
+  <!-- Titlebar -->
+  <header class="titlebar dragbar">
+    <div class="brand-mini">
+      <img src="assets/images/center-logo.svg" alt="">
+      <span id="brand-title">Lumine.li - 4.1.5</span>
+    </div>
+    <div class="win-controls">
+      <button class="wc" id="minimize"><svg class="ico"><use href="#i-min"/></svg></button>
+      <button class="wc close" id="close"><svg class="ico"><use href="#i-close"/></svg></button>
+    </div>
+  </header>
+
+  <!-- Preloader -->
+  <div class="preload-content">
+    <div class="preload-progress">
+      <span class="dot"></span>
+      <div class="dots">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+    <div class="preload-title" id="preload-title"></div>
+  </div>
+
+  <!-- Download Overlay -->
+  <div id="download-overlay">
+    <div class="download-modal">
+      <div class="download-header">
+        <div class="download-title">Загрузка файлов</div>
+        <button class="download-close-btn" id="download-close-btn">×</button>
+      </div>
+      <div class="download-server-info">
+        <div class="download-server-avatar" id="download-server-avatar"></div>
+        <div class="download-server-name" id="download-server-name">Alfheim Online</div>
+      </div>
+      <div class="download-progress-section">
+        <div class="download-status">
+          <span id="download-status-text">Скачано 0%</span>
+          <span id="download-speed-text">0 KB/s</span>
+        </div>
+        <div class="download-progress-bar">
+          <div class="download-progress-fill" id="download-progress-bar-fill"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Console Overlay -->
+  <div id="game-console-overlay">
+    <div class="console-container">
+      <div class="console-header">
+        <div class="console-title">Режим отладки</div>
+        <button class="console-close-btn" id="console-close-btn">×</button>
+      </div>
+      <div class="console-output" id="console-output"></div>
+    </div>
+  </div>
+
+  <main class="stage"><section class="screen login" id="screen-login">
+  <div class="login-hero">
+    <div class="eyebrow">Приватный сервер</div>
+    <h1>Lumine.li</h1>
+    <p>Тихий вечер, свой мир и люди, которых вы знаете. Войдите, чтобы продолжить.</p>
+    <div class="hero-stats">
+      <div><b id="total-online">—</b><span>игроков онлайн</span></div>
+      <div><b id="total-servers">—</b><span>профиля</span></div>
+      <div><b id="launcher-version-login">—</b><span>версия лаунчера</span></div>
+    </div>
+  </div>
+  <div class="login-side">
+    <form class="card login-card panel" id="login-form">
+      <img class="card-mark" src="assets/images/center-logo.svg" alt="">
+      <h2>Вход</h2>
+      <p class="card-sub">Используйте данные аккаунта Lumine.li</p>
+      <label class="field">
+        <span>Логин или e-mail</span>
+        <input id="email-input" placeholder="nickname" autocomplete="off">
+      </label>
+      <label class="field">
+        <span>Пароль</span>
+        <input id="password-input" type="password" placeholder="••••••••" autocomplete="current-password">
+      </label>
+      <label class="field" id="two-factor-field" hidden>
+        <span>Код подтверждения</span>
+        <input id="two-factor-input" inputmode="numeric" autocomplete="one-time-code" placeholder="000000">
+      </label>
+      <div class="info-login" style="display:block;color:#ff6b6b;font-size:11px;margin:8px 0"></div>
+      <div class="field-row">
+        <label class="check">
+          <input type="checkbox" id="remember-checkbox" checked>
+          <i></i>Запомнить меня
+        </label>
+        <a class="link" id="forgot-password-link">Забыли пароль?</a>
+      </div>
+      <div class="info-login" style="display:none;color:#ff6b6b;font-size:11px;margin:8px 0"></div>
+      <button class="btn btn-primary btn-block" id="login-btn" type="submit">Войти</button>
+      <button class="btn btn-ghost btn-block" id="two-factor-cancel" type="button" style="margin-top: 10px" hidden>Назад ко входу</button>
+      <div class="card-foot" id="login-card-foot">Нет аккаунта? <a class="link" id="new-user-link">Создать</a></div>
+    </form>
+    <div class="login-note">Лаунчер не хранит пароль — только токен сессии.</div>
+  </div>
+</section>
+
+<section class="screen home" id="screen-home">
+  <div class="home">
+    <!-- Sidebar -->
+    <aside class="sidebar panel">
+      <div class="sb-brand">
+        <img src="assets/images/center-logo.svg" alt="">
+        <span>Lumine.li</span>
+      </div>
+      <nav class="nav">
+        <a class="nav-item active" href="https://lumine.li" target="_blank">
+          <svg class="ico"><use href="#i-home"/></svg>Главная
+        </a>
+        <a class="nav-item" href="https://lumine.li/news" target="_blank">
+          <svg class="ico"><use href="#i-news"/></svg>Новости
+        </a>
+        <a class="nav-item" href="https://lumine.li/shop" target="_blank">
+          <svg class="ico"><use href="#i-cart"/></svg>Магазин
+        </a>
+        <a class="nav-item" href="https://lumine.li/wiki" target="_blank">
+          <svg class="ico"><use href="#i-book"/></svg>Вики
+        </a>
+        <a class="nav-item" href="https://lumine.li/support" target="_blank">
+          <svg class="ico"><use href="#i-chat"/></svg>Поддержка
+        </a>
+      </nav>
+      <div class="nav-label">Лаунчер</div>
+      <nav class="nav">
+        <a class="nav-item" id="nav-settings">
+          <svg class="ico"><use href="#i-settings"/></svg>Настройки
+        </a>
+      </nav>
+      <div class="sb-spacer"></div>
+      <div class="player-card" id="player-card-btn" title="Открыть профиль">
+        <img class="head" id="player-avatar" src="assets/images/default-avatar.png" alt="">
+        <div class="player-meta">
+          <b class="player-name">Player</b>
+          <span class="player-role-text">User</span>
+        </div>
+        <svg class="ico" style="width:14px;height:14px;opacity:.4">
+          <use href="#i-chevron"/>
+        </svg>
+      </div>
+    </aside>
+
+    <div class="home-main">
+      <div class="home-top">
+        <!-- Hero Section -->
+        <section class="hero panel">
+          <div class="hero-top">
+            <div>
+              <div class="eyebrow">Выбранный сервер</div>
+              <h2 id="hero-name">Alfheim Online</h2>
+              <p class="hero-desc" id="hero-desc">Фэнтези-мир с кланами, рейдами и живой экономикой.</p>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <button class="btn btn-primary play-btn" id="play-btn">
+              <svg class="ico"><use href="#i-play"/></svg>Играть
+            </button>
+            <button class="btn btn-ghost" id="profile-optionals-btn">Доп. файлы</button>
+          </div>
+        </section>
+
+        <!-- Server Status -->
+        <section class="status panel">
+          <div class="section-head">
+            <h3>Онлайн</h3>
+            <span class="chip status-chip">
+              <span class="dot"></span>сервер онлайн
+            </span>
+          </div>
+          <div class="status-num" id="status-online">
+            0<small> / 500</small>
+          </div>
+          <div class="server-details">
+            <div class="capacity-head">
+              <span>Заполненность сервера</span>
+              <b id="server-capacity-value">0%</b>
+            </div>
+            <div class="capacity-track" aria-label="Заполненность сервера">
+              <div class="capacity-fill" id="server-capacity-fill"></div>
+            </div>
+            <div class="server-meta">
+              <div>
+                <span>Версия</span>
+                <b id="server-version">—</b>
+              </div>
+              <div>
+                <span>Ping</span>
+                <b id="server-ping">—</b>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Servers List -->
+      <div class="servers" id="servers-list">
+        <!-- Servers will be dynamically injected here -->
+      </div>
+
+      <!-- News Section -->
+      <section class="news panel">
+        <div class="section-head">
+          <h3>Новости</h3>
+          <a class="link" href="https://lumine.li/news" target="_blank">Все новости →</a>
+        </div>
+        <div class="news-list" id="news-list">
+          <!-- News will be dynamically injected here -->
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
+
+<section class="screen account" id="screen-account">
+  <div class="account-wrapper">
+    <div class="bar">
+      <button class="btn btn-ghost back" id="account-back-btn">
+        <svg class="ico"><use href="#i-back"/></svg>На главную
+      </button>
+      <div class="bar-sep"></div>
+      <h2>Профиль</h2>
+    </div>
+
+    <div class="account-grid">
+      <!-- Profile Card -->
+      <section class="panel profile">
+        <img class="head head-lg" id="profile-avatar" src="assets/images/default-avatar.png" alt="">
+        <div class="profile-name" id="profile-name">Player</div>
+        <div class="profile-role" id="profile-role">User · с марта 2024</div>
+        <div class="account-rows">
+          <div class="a-row">
+            <span>Баланс</span>
+            <b id="profile-balance">0 ₡</b>
+          </div>
+          <div class="a-row">
+            <span>E-mail</span>
+            <b id="profile-email">player@example.com</b>
+          </div>
+          <div class="a-row">
+            <span>Двухфакторная защита</span>
+            <b id="profile-2fa">не настроена</b>
+          </div>
+          <div class="a-row">
+            <span>Последний вход</span>
+            <b id="profile-last-login">сегодня</b>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-block" id="logout-btn">Выйти из аккаунта</button>
+      </section>
+
+      <!-- Skin & Cape Card -->
+      <section class="panel skin-card">
+        <div class="skin-head">
+          <div>
+            <div class="panel-title">Скин и плащ</div>
+            <p class="panel-sub">Перетащите PNG в слот или выберите файл — превью обновится сразу.</p>
+          </div>
+          <button class="btn btn-quiet" id="cape-remove-btn" style="height:30px;font-size:11px">Убрать плащ</button>
+        </div>
+        <div class="skin-stage" id="skin-stage">
+          <div class="skin-floor"></div>
+        </div>
+        <div class="skin-slots">
+          <button class="slot" id="skin-slot-btn" type="button">
+            <img class="slot-thumb" id="skin-thumb" src="assets/images/default-avatar.png" alt="">
+            <span class="slot-text">
+              <b>Скин</b>
+              <span id="skin-hint">PNG 64×64</span>
+            </span>
+            <span class="slot-act">Заменить</span>
+          </button>
+          <button class="slot" id="cape-slot-btn" type="button">
+            <span class="slot-icon">
+              <svg class="ico"><use href="#i-cape"/></svg>
+            </span>
+            <span class="slot-text">
+              <b>Плащ</b>
+              <span id="cape-hint">PNG 64×32</span>
+            </span>
+            <span class="slot-act" id="cape-act">Заменить</span>
+          </button>
+        </div>
+        <input type="file" id="skin-input" accept="image/png" hidden>
+        <input type="file" id="cape-input" accept="image/png" hidden>
+      </section>
+    </div>
+  </div>
+</section>
+
+<section class="screen settings" id="screen-settings">
+  <div class="settings">
+    <div class="bar">
+      <button class="btn btn-ghost back" id="settings-back-btn">
+        <svg class="ico"><use href="#i-back"/></svg>Назад
+      </button>
+      <div class="bar-sep"></div>
+      <h2>Настройки</h2>
+      <div class="bar-actions">
+        <button class="btn btn-quiet" id="settings-reset-btn">Сбросить</button>
+        <button class="btn btn-primary" id="settings-save-btn">Сохранить</button>
+      </div>
+    </div>
+
+    <div class="settings-grid">
+      <aside class="tabs panel">
+        <button class="tab active" data-tab="general">
+          <svg class="ico"><use href="#i-sliders"/></svg>Общие
+        </button>
+        <button class="tab" data-tab="game">
+          <svg class="ico"><use href="#i-play"/></svg>Игра
+        </button>
+        <button class="tab" data-tab="look">
+          <svg class="ico"><use href="#i-palette"/></svg>Оформление
+        </button>
+        <button class="tab" data-tab="about">
+          <svg class="ico"><use href="#i-info"/></svg>О лаунчере
+        </button>
+        <div class="tabs-sep"></div>
+        <button class="tab tab-link" id="tab-profile-link">
+          <svg class="ico"><use href="#i-user"/></svg>Профиль
+        </button>
+      <div class="tabs-foot">Версия <span id="launcher-version">4.1.5</span></div>
+      </aside>
+
+      <div class="settings-body panel">
+        <!-- General Tab -->
+        <div class="tab-panel active" id="tab-general">
+          <div class="panel-title">Общие</div>
+          <div class="panel-sub">Как лаунчер ведёт себя при запуске и закрытии.</div>
+          <div class="group">
+            <div class="row">
+              <div class="row-text"><b>Язык интерфейса</b><span>Применяется сразу после сохранения.</span></div>
+              <div class="row-ctl"><select class="select" id="lang-select"><option value="ru">Русский</option><option value="en">English</option><option value="uk">Українська</option></select></div>
+            </div>
+            <div class="row">
+              <div class="row-text"><b>Проверять обновления</b><span>При запуске лаунчер сам проверяет новую версию.</span></div>
+              <div class="row-ctl"><button class="toggle on" id="check-updates-toggle" aria-label="Проверка обновлений"></button></div>
+            </div>
+            <div class="row">
+              <div class="row-text"><b>Скрывать лаунчер при игре</b><span>Окно закрывается, когда Minecraft запускается.</span></div>
+              <div class="row-ctl"><button class="toggle" id="close-launcher-toggle" aria-label="Скрывать при игре"></button></div>
+            </div>
+            <div class="row">
+              <div class="row-text"><b>Скрывать лаунчер в трее</b><span>Позволяет свернуть окно и вернуть его через системный трей.</span></div>
+              <div class="row-ctl"><button class="toggle" id="tray-toggle" aria-label="Скрывать лаунчер в трее"></button></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Game Tab -->
+        <div class="tab-panel" id="tab-game">
+          <div class="panel-title">Игра</div>
+          <div class="panel-sub">Параметры запуска Minecraft. Изменения применятся при следующем запуске.</div>
+          <div class="group">
+            <div class="row">
+              <div class="row-text">
+                <b>Выделенная память</b>
+                <span id="ram-info">Доступно 16 ГБ из системы.</span>
+              </div>
+              <div class="row-ctl">
+                <div class="range-wrap">
+                  <input class="range" id="ram-range" type="range" min="2" max="12" value="6" style="--p:40%">
+                  <div class="range-value" id="ram-value">6 <small>ГБ</small></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="note">
+            <svg class="ico"><use href="#i-shield"/></svg>
+            Проверка целостности файлов запускается автоматически перед каждой игрой.
+          </div>
+        </div>
+
+        <!-- Appearance Tab -->
+        <div class="tab-panel" id="tab-look">
+          <div class="panel-title">Оформление</div>
+          <div class="panel-sub">Внешний вид лаунчера. Все темы используют один и тот же тёмный фон.</div>
+          <div class="group">
+            <div class="row"><div class="row-text"><b>Тема</b><span>Тёмная — рекомендованная.</span></div><div class="row-ctl"><div class="seg"><button class="active" data-theme="dark">Тёмная</button><button data-theme="system">Системная</button></div></div></div>
+            <div class="row"><div class="row-text"><b>Прозрачность панелей</b><span>Влияет на читаемость на светлых участках фона.</span></div><div class="row-ctl"><div class="range-wrap"><input class="range" id="panel-opacity" type="range" min="0" max="100" value="46" data-unit="%" style="--p:46%"><div class="range-value" id="panel-opacity-value">46 <small>%</small></div></div></div></div>
+            <div class="row"><div class="row-text"><b>Размытие фона</b><span>Сила размытия подложки панелей.</span></div><div class="row-ctl"><div class="range-wrap"><input class="range" id="panel-blur" type="range" min="0" max="40" value="26" data-unit=" px" style="--p:65%"><div class="range-value" id="panel-blur-value">26 <small>px</small></div></div></div></div>
+            <div class="row"><div class="row-text"><b>Акцентный цвет</b><span>Используется в прогрессе и активных элементах.</span></div><div class="row-ctl"><div class="seg" id="accent-seg"><button class="active" data-accent="lumine">Lumine</button><button data-accent="ice">Лёд</button><button data-accent="graphite">Графит</button></div></div></div>
+          </div>
+          <div class="note"><svg class="ico"><use href="#i-palette"/></svg>Акцент меняет только прогресс, индикаторы и активные элементы.</div>
+        </div>
+
+        <!-- About Tab -->
+        <div class="tab-panel" id="tab-about">
+          <div class="panel-title">О лаунчере</div>
+          <div class="panel-sub">Сборка Lumine.li <span id="launcher-version-about">4.1.5</span> · Tauri · Azuriom.</div>
+          <div class="group">
+            <div class="row update-row"><div class="row-text"><b>Обновления</b><span id="launcher-update-message">Проверка обновлений…</span></div><div class="row-ctl"><span class="chip status-chip" id="launcher-update-chip"><span class="dot"></span>проверка</span></div></div>
+            <div class="row"><div class="row-text"><b>Проверить обновления</b><span>Лаунчер сам проверяет их при запуске.</span></div><div class="row-ctl"><button class="btn btn-ghost" id="check-btn" style="height:34px;font-size:11px">Проверить</button></div></div>
+            <div class="row"><div class="row-text"><b>Журнал и диагностика</b><span>Пригодится, если игра не запускается.</span></div><div class="row-ctl"><button class="btn btn-ghost" id="folder-btn" style="height:34px;font-size:11px">Открыть папку</button></div></div>
+            <div class="row"><div class="row-text"><b>Лицензия и авторы</b><span>Сборка на базе CentralCorp Launcher · Azuriom.</span></div><div class="row-ctl"><button class="btn btn-ghost" style="height:34px;font-size:11px">Открыть</button></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="screen loading-screen" id="screen-loading">
+  <div class="loading">
+    <div class="bar">
+      <button class="btn btn-ghost back" id="loading-back-btn">
+        <svg class="ico"><use href="#i-back"/></svg>На главную
+      </button>
+      <div class="bar-sep"></div>
+      <h2>Подготовка к игре</h2>
+      <span class="chip" style="margin-left:4px" id="load-server">Alfheim Online</span>
+      <div class="bar-actions">
+        <button class="btn btn-ghost" id="kill-game-btn" style="color: #ff6b6b; border-color: rgba(255,107,107,0.3);">Закрыть игру</button>
+      </div>
+    </div>
+
+    <div class="load-grid">
+      <div class="load-left">
+        <section class="progress-card panel" id="loading-progress-card">
+          <div class="progress-head">
+            <div>
+              <h3 id="loading-status-title">Проверка и загрузка файлов</h3>
+              <div class="progress-sub" id="loading-status-sub">Подготовка файлов...</div>
+            </div>
+            <div class="progress-pct" id="loading-progress-percent">0<small>%</small></div>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="loading-progress-fill"></div></div>
+          <div class="progress-meta">
+            <span id="loading-files-count">Ожидание</span>
+            <span id="loading-speed">0 B/s</span>
+            <span id="loading-size">—</span>
+          </div>
+        </section>
+
+        <section class="console-panel panel" id="loading-console-panel">
+          <div class="console-head">
+            <h4>Консоль</h4>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <button class="btn btn-ghost" id="upload-log-btn" style="font-size: 11px; padding: 2px 8px; height: 26px; display: flex; align-items: center; gap: 4px;">Загрузить в mclogs</button>
+              <span class="chip" id="autoscroll-toggle" style="cursor: pointer; user-select: none;" title="Нажмите, чтобы включить/выключить автопрокрутку">автопрокрутка</span>
+            </div>
+          </div>
+          <div class="console-out" id="loading-console-output"></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="load-foot">
+      <div></div>
+      <div class="acts">
+        <button class="btn btn-ghost" id="loading-cancel-btn">Отменить</button>
+        <button class="btn btn-primary" id="loading-collapse-btn">Свернуть</button>
+      </div>
+    </div>
+  </div>
+</section>
+</main></div><dialog id="profile-dialog" class="launch-dialog"><h2>Параметры запуска</h2><form id="profile-form">
+<label>Исполняемый файл<input id="profile-executable" required></label>
+<label>Рабочая папка<input id="profile-directory"></label>
+<label>Аргументы по одному на строку<textarea id="profile-args" rows="5"></textarea></label>
+<p id="profile-error"></p><button class="btn btn-primary" type="submit">Сохранить</button>
+<button class="btn btn-ghost" type="button" id="profile-cancel">Отмена</button></form></dialog>
+<dialog id="optional-files-dialog" class="launch-dialog"><h2>Дополнительные файлы</h2><p class="panel-sub">Включённые файлы установятся при подготовке клиента, выключенные будут удалены.</p><div id="optional-files-list" class="optional-files-list"></div><p id="optional-files-empty" hidden>Для профиля нет дополнительных файлов.</p><p id="optional-files-error" role="status"></p><button class="btn btn-primary" id="optional-files-save" type="button">Сохранить</button> <button class="btn btn-ghost" id="optional-files-cancel" type="button">Отмена</button></dialog>
+<script src="assets/libs/skinview3d.bundle.min.js"></script><script src="shell.js"></script></body></html>

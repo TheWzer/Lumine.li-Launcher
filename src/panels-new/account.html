@@ -1,0 +1,75 @@
+<section class="screen account" id="screen-account">
+  <div class="account-wrapper">
+    <div class="bar">
+      <button class="btn btn-ghost back" id="account-back-btn">
+        <svg class="ico"><use href="#i-back"/></svg>На главную
+      </button>
+      <div class="bar-sep"></div>
+      <h2>Профиль</h2>
+    </div>
+
+    <div class="account-grid">
+      <!-- Profile Card -->
+      <section class="panel profile">
+        <img class="head head-lg" id="profile-avatar" src="" alt="">
+        <div class="profile-name" id="profile-name">Player</div>
+        <div class="profile-role" id="profile-role">User · с марта 2024</div>
+        <div class="account-rows">
+          <div class="a-row">
+            <span>Баланс</span>
+            <b id="profile-balance">0 ₡</b>
+          </div>
+          <div class="a-row">
+            <span>E-mail</span>
+            <b id="profile-email">player@example.com</b>
+          </div>
+          <div class="a-row">
+            <span>Двухфакторная защита</span>
+            <b id="profile-2fa">не настроена</b>
+          </div>
+          <div class="a-row">
+            <span>Последний вход</span>
+            <b id="profile-last-login">сегодня</b>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-block" id="logout-btn">Выйти из аккаунта</button>
+      </section>
+
+      <!-- Skin & Cape Card -->
+      <section class="panel skin-card">
+        <div class="skin-head">
+          <div>
+            <div class="panel-title">Скин и плащ</div>
+            <p class="panel-sub">Перетащите PNG в слот или выберите файл — превью обновится сразу.</p>
+          </div>
+          <button class="btn btn-quiet" id="cape-remove-btn" style="height:30px;font-size:11px">Убрать плащ</button>
+        </div>
+        <div class="skin-stage" id="skin-stage">
+          <div class="skin-floor"></div>
+        </div>
+        <div class="skin-slots">
+          <button class="slot" id="skin-slot-btn" type="button">
+            <img class="slot-thumb" id="skin-thumb" src="" alt="">
+            <span class="slot-text">
+              <b>Скин</b>
+              <span id="skin-hint">PNG 64×64</span>
+            </span>
+            <span class="slot-act">Заменить</span>
+          </button>
+          <button class="slot" id="cape-slot-btn" type="button">
+            <span class="slot-icon">
+              <svg class="ico"><use href="#i-cape"/></svg>
+            </span>
+            <span class="slot-text">
+              <b>Плащ</b>
+              <span id="cape-hint">PNG 64×32</span>
+            </span>
+            <span class="slot-act" id="cape-act">Заменить</span>
+          </button>
+        </div>
+        <input type="file" id="skin-input" accept="image/png" hidden>
+        <input type="file" id="cape-input" accept="image/png" hidden>
+      </section>
+    </div>
+  </div>
+</section>

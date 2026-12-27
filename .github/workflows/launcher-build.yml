@@ -1,0 +1,268 @@
+name: Launcher platform build
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Target OS
+        required: true
+        type: choice
+        options:
+          - linux
+          - windows
+          - macos
+      version:
+        description: Version from src-tauri/tauri.conf.json
+        required: true
+        type: string
+      build_id:
+        description: LaunchServer build job ID
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ${{ inputs.target == 'windows' && 'windows-2025' || inputs.target == 'macos' && 'macos-15' || 'ubuntu-24.04' }}
+    steps:
+      - name: Checkout launcher
+        uses: actions/checkout@v4
+
+      - name: Validate LaunchServer secrets
+        shell: bash
+        env:
+          LAUNCHER_API_URL: ${{ secrets.LAUNCHER_API_URL }}
+          LAUNCHER_ADMIN_TOKEN: ${{ secrets.LAUNCHER_ADMIN_TOKEN }}
+        run: |
+          LAUNCHER_API_URL="${LAUNCHER_API_URL//$'\r'/}"
+          LAUNCHER_API_URL="${LAUNCHER_API_URL//$'\n'/}"
+          LAUNCHER_ADMIN_TOKEN="${LAUNCHER_ADMIN_TOKEN//$'\r'/}"
+          LAUNCHER_ADMIN_TOKEN="${LAUNCHER_ADMIN_TOKEN//$'\n'/}"
+          if [[ "$LAUNCHER_API_URL" != https://* && "$LAUNCHER_API_URL" != http://* ]]; then
+            echo "::error::Set Actions secret LAUNCHER_API_URL to the absolute HTTPS LaunchServer URL."
+            exit 1
+          fi
+          if [[ -z "$LAUNCHER_ADMIN_TOKEN" ]]; then
+            echo "::error::Set Actions secret LAUNCHER_ADMIN_TOKEN to the LaunchServer ADMIN_TOKEN."
+            exit 1
+          fi
+          python - <<'PY'
+          import os
+          from urllib.error import HTTPError
+          from urllib.request import Request, urlopen
+
+          base = os.environ["LAUNCHER_API_URL"].strip().rstrip("/")
+          token = os.environ["LAUNCHER_ADMIN_TOKEN"].strip()
+          request = Request(
+              f"{base}/api/admin/builds/__auth_check__",
+              headers={"Authorization": f"Bearer {token}"},
+          )
+          try:
+              with urlopen(request, timeout=15) as response:
+                  raise SystemExit(f"Unexpected auth-check response: HTTP {response.status}")
+          except HTTPError as error:
+              if error.code == 404:
+                  print("LaunchServer admin token accepted.")
+              elif error.code == 401:
+                  raise SystemExit("LAUNCHER_ADMIN_TOKEN is not the backend ADMIN_TOKEN from the Pterodactyl backend/.env")
+              else:
+                  raise SystemExit(f"LaunchServer auth check failed: HTTP {error.code}")
+          PY
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Linux build dependencies
+        if: inputs.target == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Cache Tauri CLI
+        id: tauri-cli-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/tauri-cli
+          key: tauri-cli-${{ runner.os }}-2.13.1
+
+      - name: Add Tauri CLI to PATH
+        shell: bash
+        run: echo "${RUNNER_TEMP}/tauri-cli/bin" >> "$GITHUB_PATH"
+
+      - name: Install Tauri CLI on cache miss
+        id: install-tauri-cli
+        if: steps.tauri-cli-cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: cargo install tauri-cli --version 2.13.1 --locked --root "${RUNNER_TEMP}/tauri-cli"
+
+      - name: Save Tauri CLI cache
+        if: steps.install-tauri-cli.outcome == 'success' && steps.tauri-cli-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/tauri-cli
+          key: ${{ steps.tauri-cli-cache.outputs.cache-primary-key }}
+
+      - name: Set requested launcher version
+        shell: bash
+        env:
+          BUILD_VERSION: ${{ inputs.version }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import re
+          from pathlib import Path
+
+          version = os.environ["BUILD_VERSION"]
+          config_path = Path("src-tauri/tauri.conf.json")
+          config = json.loads(config_path.read_text(encoding="utf-8"))
+          config["version"] = version
+          config_path.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+
+          manifest_path = Path("src-tauri/Cargo.toml")
+          manifest = manifest_path.read_text(encoding="utf-8")
+          manifest, count = re.subn(r'(?m)^version\s*=\s*"[^"]+"', f'version = "{version}"', manifest, count=1)
+          if count != 1:
+              raise SystemExit("Could not set package version in src-tauri/Cargo.toml")
+          manifest_path.write_text(manifest, encoding="utf-8")
+          print(f"Building launcher version {version}")
+          PY
+
+      - name: Build native installer
+        working-directory: src-tauri
+        run: cargo tauri build --ci
+
+      - name: Upload installers to LaunchServer
+        shell: bash
+        env:
+          LAUNCHER_API_URL: ${{ secrets.LAUNCHER_API_URL }}
+          LAUNCHER_ADMIN_TOKEN: ${{ secrets.LAUNCHER_ADMIN_TOKEN }}
+          BUILD_TARGET: ${{ inputs.target }}
+          BUILD_VERSION: ${{ inputs.version }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from urllib.parse import quote
+          from urllib.error import HTTPError
+          from urllib.request import Request, urlopen
+
+          root = Path("src-tauri/target/release/bundle")
+          target = os.environ["BUILD_TARGET"]
+          version = os.environ["BUILD_VERSION"]
+          base_url = os.environ["LAUNCHER_API_URL"].strip().rstrip("/")
+          token = os.environ.get("LAUNCHER_ADMIN_TOKEN", "").strip()
+          if not base_url.startswith(("https://", "http://")) or not token:
+              raise SystemExit("Set LAUNCHER_API_URL to an absolute HTTP(S) backend URL and set LAUNCHER_ADMIN_TOKEN in GitHub Actions secrets")
+          if any(ord(char) < 33 or ord(char) > 126 for char in token):
+              raise SystemExit("LAUNCHER_ADMIN_TOKEN contains invalid whitespace/control characters; save only the token value in the secret")
+
+          if target == "windows":
+              platform = "windows-x86_64"
+              candidates = [p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in (".msi", ".exe")]
+          elif target == "macos":
+              platform = "macos-aarch64"
+              candidates = [p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in (".dmg", ".zip")]
+          else:
+              platform = "linux-x86_64"
+              candidates = [p for p in root.rglob("*") if p.is_file() and (p.suffix.lower() in (".appimage", ".deb", ".rpm") or p.name.endswith(".tar.gz"))]
+
+          candidates = [p for p in candidates if "tools" not in p.parts and "AppDir" not in p.parts]
+          if not candidates:
+              raise SystemExit(f"No final installer was found under {root}")
+
+          for artifact in sorted(candidates):
+              if artifact.name.endswith(".tar.gz"):
+                  kind = "pacman"
+              else:
+                  kind = "exe" if artifact.suffix.lower() == ".exe" else artifact.suffix.lower().lstrip(".")
+              release_platform = f"{platform}-{kind}"
+              url = f"{base_url}/api/admin/updates/{quote(release_platform, safe='')}/{quote(version, safe='')}"
+              request = Request(
+                  url,
+                  data=artifact.read_bytes(),
+                  method="PUT",
+                  headers={
+                      "Authorization": f"Bearer {token}",
+                      "Content-Type": "application/octet-stream",
+                      "x-artifact-name": artifact.name,
+                  },
+              )
+              try:
+                  with urlopen(request, timeout=600) as response:
+                      print(f"Uploaded {artifact.name}: HTTP {response.status}")
+              except HTTPError as error:
+                  if error.code == 401:
+                      raise SystemExit("LaunchServer returned 401: LAUNCHER_ADMIN_TOKEN does not match the Pterodactyl backend ADMIN_TOKEN")
+                  details = error.read().decode("utf-8", errors="replace")
+                  raise SystemExit(f"Upload failed: HTTP {error.code}: {details}")
+
+          if target == "linux":
+              installer_script = Path("scripts/install-linux.sh")
+              url = f"{base_url}/api/admin/updates/linux-x86_64-sh/{quote(version, safe='')}"
+              request = Request(
+                  url,
+                  data=installer_script.read_bytes(),
+                  method="PUT",
+                  headers={
+                      "Authorization": f"Bearer {token}",
+                      "Content-Type": "application/octet-stream",
+                      "x-artifact-name": installer_script.name,
+                  },
+              )
+              try:
+                  with urlopen(request, timeout=600) as response:
+                      print(f"Uploaded {installer_script.name}: HTTP {response.status}")
+              except HTTPError as error:
+                  details = error.read().decode("utf-8", errors="replace")
+                  raise SystemExit(f"Linux shell installer upload failed: HTTP {error.code}: {details}")
+          PY
+
+  report:
+    if: always()
+    needs: [build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report build result to LaunchServer
+        env:
+          LAUNCHER_API_URL: ${{ secrets.LAUNCHER_API_URL }}
+          LAUNCHER_ADMIN_TOKEN: ${{ secrets.LAUNCHER_ADMIN_TOKEN }}
+          BUILD_ID: ${{ inputs.build_id }}
+          BUILD_RESULT: ${{ needs.build.result }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from urllib.request import Request, urlopen
+
+          status = "complete" if os.environ["BUILD_RESULT"] == "success" else "failed"
+          body = json.dumps({
+              "status": status,
+              "log_text": f"GitHub Actions build result: {os.environ['BUILD_RESULT']}",
+              "error_text": None if status == "complete" else "See the GitHub Actions run log for the failed step.",
+          }).encode()
+          base_url = os.environ.get("LAUNCHER_API_URL", "").strip().rstrip("/")
+          token = os.environ.get("LAUNCHER_ADMIN_TOKEN", "").strip()
+          if not base_url.startswith(("https://", "http://")) or not token:
+              raise SystemExit("Set LAUNCHER_API_URL to an absolute HTTP(S) backend URL and set LAUNCHER_ADMIN_TOKEN in GitHub Actions secrets")
+          if any(ord(char) < 33 or ord(char) > 126 for char in token):
+              raise SystemExit("LAUNCHER_ADMIN_TOKEN contains invalid whitespace/control characters; save only the token value in the secret")
+          request = Request(
+              f"{base_url}/api/admin/builds/{os.environ['BUILD_ID']}/complete",
+              data=body,
+              method="POST",
+              headers={
+                  "Authorization": f"Bearer {token}",
+                  "Content-Type": "application/json",
+              },
+          )
+          with urlopen(request, timeout=30) as response:
+              print(f"Reported build result: HTTP {response.status}")
+          PY

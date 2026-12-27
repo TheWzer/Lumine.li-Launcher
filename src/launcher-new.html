@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Lumine.li Launcher</title>
+<link rel="stylesheet" href="assets/css/launcher-new.css">
+<link rel="stylesheet" href="assets/css/panels/game-console.css">
+<script>
+    window.pkgInfo = {
+        preductname: 'Lumine.li',
+        version: '4.1.2',
+        settings: 'https://lumine.li',
+        env: 'azuriom',
+        repository: {
+            type: 'git',
+            url: 'git+https://github.com/TheWzer/Launcher.git'
+        }
+    };
+</script>
+<script src="assets/libs/skinview3d.bundle.min.js"></script>
+<script src="assets/js/utils/fileProtection.js"></script>
+<script src="assets/js/utils/downloadManager.js" type="module"></script>
+</head>
+<body class="hide">
+
+<!-- SVG Icons -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.6V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.6"/></symbol>
+  <symbol id="i-news" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 9h6M7 13h10M7 17h5"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9.5" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/><path d="M3 4h2.2l2.3 11h11L21 7.2H6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M4 17.5h16"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20.5 12a8 8 0 0 1-8 8H8l-4.5 2.5V12a8 8 0 0 1 8-8h1a8 8 0 0 1 8 8z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5.2 20a7 7 0 0 1 13.6 0"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7.5h9M20 7.5h0M4 12h3M16 12h4M4 16.5h11M20 16.5h0"/><circle cx="16" cy="7.5" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="16.5" r="2"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 4h3.5A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5H14"/><path d="M10 16.5 5.5 12 10 7.5"/><path d="M5.5 12H15"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 5.5 15.5 12 9 18.5"/></symbol>
+  <symbol id="i-min" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+  <symbol id="i-max" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-cape" viewBox="0 0 24 24"><path d="M8.5 3.5h7l2.5 3.5v13.5h-12V7z"/><path d="M8.5 3.5V7h7V3.5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.7l2 2.5h7.3A2.5 2.5 0 0 1 21 10v7.5A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5 18.5 12 8 18.5z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M7.5 10l2.5 2.5L7.5 15M13.5 15H17"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.2 19.5 6v6c0 4.7-3.2 7.3-7.5 8.8C7.7 19.3 4.5 16.7 4.5 12V6z"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h8M18 7h2M4 12h2M12 12h8M4 17h10M20 17h0"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.3 0 1.8-.9 1.8-1.9 0-1.4 1-1.9 2.2-1.9h1.6A3.4 3.4 0 0 0 21 13.8C21 7.8 17 3 12 3z"/><circle cx="8" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="16" cy="10" r="1.1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 3.2 20 7.6v8.8L12 20.8 4 16.4V7.6z"/><path d="M4 7.6 12 12l8-4.4M12 12v8.8"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.6"/></symbol>
+</svg>
+
+<div class="app">
+  <!-- Background -->
+  <div class="bg"><img id="bg-image" src="assets/images/background.png" alt=""></div>
+
+  <!-- Titlebar -->
+  <header class="titlebar dragbar">
+    <div class="brand-mini">
+      <img src="assets/images/center-logo.svg" alt="">
+      <span>Lumine.li</span>
+    </div>
+    <div class="win-controls">
+      <button class="wc" id="minimize"><svg class="ico"><use href="#i-min"/></svg></button>
+      <button class="wc close" id="close"><svg class="ico"><use href="#i-close"/></svg></button>
+    </div>
+  </header>
+
+  <!-- Preloader -->
+  <div class="preload-content">
+    <div class="preload-progress">
+      <span class="dot"></span>
+      <div class="dots">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+    <div class="preload-title" id="preload-title"></div>
+  </div>
+
+  <!-- Download Overlay -->
+  <div id="download-overlay">
+    <div class="download-modal">
+      <div class="download-header">
+        <div class="download-title">Загрузка файлов</div>
+        <button class="download-close-btn" id="download-close-btn">×</button>
+      </div>
+      <div class="download-server-info">
+        <div class="download-server-avatar" id="download-server-avatar"></div>
+        <div class="download-server-name" id="download-server-name">Alfheim Online</div>
+      </div>
+      <div class="download-progress-section">
+        <div class="download-status">
+          <span id="download-status-text">Скачано 0%</span>
+          <span id="download-speed-text">0 KB/s</span>
+        </div>
+        <div class="download-progress-bar">
+          <div class="download-progress-fill" id="download-progress-bar-fill"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Console Overlay -->
+  <div id="game-console-overlay">
+    <div class="console-container">
+      <div class="console-header">
+        <div class="console-title">Режим отладки</div>
+        <button class="console-close-btn" id="console-close-btn">×</button>
+      </div>
+      <div class="console-output" id="console-output"></div>
+    </div>
+  </div>
+
+  <main class="stage">
+    <!-- Panels will be dynamically loaded here -->
+  </main>
+</div>
+
+<script src="assets/js/utils/hwid.js"></script>
+<script>
+  // Panel loader system
+  const fs = require('fs');
+  const path = require('path');
+
+  const panelPaths = {
+    login: 'panels-new/login.html',
+    home: 'panels-new/home.html',
+    account: 'panels-new/account.html',
+    settings: 'panels-new/settings.html',
+    loading: 'panels-new/loading.html'
+  };
+
+  // Load panels into stage
+  let resolvePanelsReady;
+  window.panelsReady = new Promise(resolve => {
+    resolvePanelsReady = resolve;
+  });
+
+  async function loadPanels() {
+    const stage = document.querySelector('.stage');
+
+    for (const [name, panelPath] of Object.entries(panelPaths)) {
+      try {
+        const fullPath = path.join(__dirname, panelPath);
+        const content = fs.readFileSync(fullPath, 'utf8');
+        stage.insertAdjacentHTML('beforeend', content);
+      } catch (error) {
+        console.error(`Failed to load panel ${name}:`, error);
+      }
+    }
+  }
+
+  function appearanceKey() {
+    let key = 0;
+    for (const character of '1234') key = (((key << 5) - key) + character.charCodeAt()) & 0xFFFFFFFF;
+    return key;
+  }
+
+  function openAppearanceDatabase() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open('database', 10);
+      request.onupgradeneeded = event => {
+        const db = event.target.result;
+        const stores = [
+          'accounts',
+          'accounts-selected',
+          'java-path',
+          'java-args',
+          'launcher',
+          'profile',
+          'appearance',
+          'ram',
+          'screen',
+          'servers',
+          'server-selected'
+        ];
+        for (const store of stores) {
+          if (!db.objectStoreNames.contains(store)) {
+            db.createObjectStore(store, { keyPath: 'key' });
+          }
+        }
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  async function loadAppearanceSettings() {
+    const db = await openAppearanceDatabase();
+    const record = await new Promise((resolve, reject) => {
+      const transaction = db.transaction('appearance', 'readonly');
+      const get = transaction.objectStore('appearance').get(appearanceKey());
+      get.onsuccess = () => resolve(get.result?.value || null);
+      get.onerror = () => reject(get.error);
+    });
+    if (!record) return;
+
+    const settingsScreen = document.getElementById('screen-settings');
+    const opacity = settingsScreen?.querySelector('#panel-opacity');
+    const blur = settingsScreen?.querySelector('#panel-blur');
+    const accent = settingsScreen?.querySelector(`[data-accent="${record.accent}"]`);
+    const trayToggle = settingsScreen?.querySelector('#tray-toggle');
+    if (opacity && record.opacity != null) {
+      opacity.value = record.opacity;
+      opacity.dispatchEvent(new Event('input'));
+    }
+    if (blur && record.blur != null) {
+      blur.value = record.blur;
+      blur.dispatchEvent(new Event('input'));
+    }
+    accent?.click();
+    trayToggle?.classList.toggle('on', record.tray === true);
+  }
+
+  async function saveAppearanceSettings() {
+    const settingsScreen = document.getElementById('screen-settings');
+    const value = {
+      uuid: '1234',
+      opacity: Number(settingsScreen?.querySelector('#panel-opacity')?.value ?? 46),
+      blur: Number(settingsScreen?.querySelector('#panel-blur')?.value ?? 26),
+      accent: settingsScreen?.querySelector('#accent-seg button.active')?.dataset.accent || 'lumine',
+      tray: settingsScreen?.querySelector('#tray-toggle')?.classList.contains('on') || false
+    };
+    const db = await openAppearanceDatabase();
+    await new Promise((resolve, reject) => {
+      const transaction = db.transaction('appearance', 'readwrite');
+      transaction.objectStore('appearance').put({ key: appearanceKey(), value });
+      transaction.oncomplete = resolve;
+      transaction.onerror = () => reject(transaction.error);
+    });
+  }
+
+  function initLoadingControls() {
+    const loadingScreen = document.getElementById('screen-loading');
+    if (!loadingScreen || loadingScreen.dataset.controlsReady === 'true') return;
+
+    const goHome = event => {
+      event.preventDefault();
+      window.changePanel('home');
+    };
+
+    loadingScreen.querySelector('#loading-back-btn')?.addEventListener('click', goHome);
+    loadingScreen.querySelector('#loading-collapse-btn')?.addEventListener('click', event => {
+      event.preventDefault();
+      if (window.__TAURI__?.core) {
+        window.__TAURI__.core.invoke('minimize_window');
+      } else {
+        try { require('electron').ipcRenderer.send('main-window-hide'); } catch(e) {}
+      }
+    });
+    loadingScreen.querySelector('#loading-minimize-btn')?.addEventListener('click', event => {
+      event.preventDefault();
+      require('electron').ipcRenderer.send('main-window-hide');
+    });
+    loadingScreen.querySelector('#loading-cancel-btn')?.addEventListener('click', event => {
+      event.preventDefault();
+      window.cancelCurrentLaunch?.();
+    });
+    loadingScreen.dataset.controlsReady = 'true';
+  }
+
+  function initSettingsTabs() {
+    const settingsScreen = document.getElementById('screen-settings');
+    if (!settingsScreen || settingsScreen.dataset.controlsReady === 'true') return;
+
+    const root = document.documentElement;
+    const version = window.pkgInfo?.version || '4.1.1';
+    settingsScreen.querySelector('#launcher-version')?.replaceChildren(version);
+    settingsScreen.querySelector('#launcher-version-about')?.replaceChildren(version);
+    document.getElementById('launcher-version-login')?.replaceChildren(version);
+    try {
+      require('electron').ipcRenderer.invoke('app-version').then(actualVersion => {
+        settingsScreen.querySelector('#launcher-version')?.replaceChildren(actualVersion);
+        settingsScreen.querySelector('#launcher-version-about')?.replaceChildren(actualVersion);
+        document.getElementById('launcher-version-login')?.replaceChildren(actualVersion);
+      }).catch(error => console.error('[Settings] Failed to load app version:', error));
+    } catch(e) {}
+    const tabs = settingsScreen.querySelectorAll('.tab[data-tab]');
+    const panels = settingsScreen.querySelectorAll('.tab-panel');
+    const accents = {
+      lumine: ['#4FD6EE', '#7BE6F7'],
+      ice: ['#A9D4EC', '#D9F0FA'],
+      graphite: ['#9FAAB5', '#C9D3DB']
+    };
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', event => {
+        event.preventDefault();
+        const target = settingsScreen.querySelector(`#tab-${tab.dataset.tab}`);
+        if (!target) return;
+        tabs.forEach(item => item.classList.toggle('active', item === tab));
+        panels.forEach(panel => panel.classList.toggle('active', panel === target));
+      });
+    });
+
+    settingsScreen.querySelector('#tray-toggle')?.addEventListener('click', event => {
+      event.preventDefault();
+      event.currentTarget.classList.toggle('on');
+    });
+
+    settingsScreen.querySelectorAll('.seg').forEach(segment => {
+      segment.querySelectorAll('button').forEach(button => {
+        button.addEventListener('click', event => {
+          event.preventDefault();
+          segment.querySelectorAll('button').forEach(item => item.classList.toggle('active', item === button));
+
+          if (button.dataset.accent) {
+            const colors = accents[button.dataset.accent];
+            if (colors) {
+              root.style.setProperty('--accent', colors[0]);
+              root.style.setProperty('--accent-2', colors[1]);
+            }
+          }
+        });
+      });
+    });
+
+    settingsScreen.querySelectorAll('.range').forEach(range => {
+      const output = range.parentElement.querySelector('.range-value');
+      const update = () => {
+        const value = Number(range.value);
+        const percent = (value - Number(range.min)) / (Number(range.max) - Number(range.min)) * 100;
+        range.style.setProperty('--p', `${percent}%`);
+        if (output) output.innerHTML = `${range.value} <small>${range.dataset.unit || ''}</small>`;
+
+        if (range.id === 'panel-opacity') {
+          const opacity = value / 100;
+          root.style.setProperty('--panel-a1', Math.min(.98, .35 + .8 * opacity).toFixed(2));
+          root.style.setProperty('--panel-a2', Math.min(.98, .25 + .8 * opacity).toFixed(2));
+        }
+        if (range.id === 'panel-blur') root.style.setProperty('--panel-blur', `${value}px`);
+      };
+      range.addEventListener('input', update);
+      update();
+    });
+
+    const back = document.getElementById('settings-back-btn');
+    back?.addEventListener('click', event => {
+      event.preventDefault();
+      window.changePanel('home');
+    });
+
+    const profile = document.getElementById('tab-profile-link');
+    profile?.addEventListener('click', async event => {
+      event.preventDefault();
+      window.changePanel('account');
+      await window.launcherPanels?.account?.refreshProfile();
+    });
+
+    settingsScreen.querySelector('#settings-reset-btn')?.addEventListener('click', () => {
+      const opacity = settingsScreen.querySelector('#panel-opacity');
+      const blur = settingsScreen.querySelector('#panel-blur');
+      const accent = settingsScreen.querySelector('[data-accent="lumine"]');
+      const trayToggle = settingsScreen.querySelector('#tray-toggle');
+      if (opacity) {
+        opacity.value = '46';
+        opacity.dispatchEvent(new Event('input'));
+      }
+      if (blur) {
+        blur.value = '26';
+        blur.dispatchEvent(new Event('input'));
+      }
+      accent?.click();
+      trayToggle?.classList.remove('on');
+    });
+
+    settingsScreen.querySelector('#settings-save-btn')?.addEventListener('click', async event => {
+      event.preventDefault();
+      try {
+        await saveAppearanceSettings();
+        window.changePanel('home');
+      } catch (error) {
+        console.error('[Settings] Failed to save appearance:', error);
+      }
+    });
+
+    settingsScreen.dataset.controlsReady = 'true';
+    loadAppearanceSettings().catch(error => {
+      console.error('[Settings] Failed to load appearance:', error);
+    });
+  }
+
+  // Panel switching system
+  window.changePanel = function(targetPanel) {
+    const screens = document.querySelectorAll('.screen');
+    screens.forEach(screen => screen.classList.remove('active'));
+
+    const target = document.getElementById(`screen-${targetPanel}`);
+    if (target) {
+      target.classList.add('active');
+    }
+  };
+
+  // Initialize panels on load
+  document.addEventListener('DOMContentLoaded', () => {
+    loadPanels().then(() => {
+      initSettingsTabs();
+      initLoadingControls();
+      resolvePanelsReady();
+
+      // Show login screen by default
+      changePanel('login');
+
+      // Hide preloader after panels loaded
+      setTimeout(() => {
+        document.body.classList.remove('hide');
+        document.querySelector('.preload-content').style.display = 'none';
+      }, 500);
+    });
+  });
+</script>
+<script src="assets/js/launcher.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<section class="screen loading-screen" id="screen-loading">
+  <div class="loading">
+    <div class="bar">
+      <button class="btn btn-ghost back" id="loading-back-btn">
+        <svg class="ico"><use href="#i-back"/></svg>На главную
+      </button>
+      <div class="bar-sep"></div>
+      <h2>Подготовка к игре</h2>
+      <span class="chip" style="margin-left:4px" id="load-server">Alfheim Online</span>
+      <div class="bar-actions">
+        <button class="btn btn-ghost" id="kill-game-btn" style="color: #ff6b6b; border-color: rgba(255,107,107,0.3);">Закрыть игру</button>
+      </div>
+    </div>
+
+    <div class="load-grid">
+      <div class="load-left">
+        <section class="progress-card panel" id="loading-progress-card">
+          <div class="progress-head">
+            <div>
+              <h3 id="loading-status-title">Проверка и загрузка файлов</h3>
+              <div class="progress-sub" id="loading-status-sub">Подготовка файлов...</div>
+            </div>
+            <div class="progress-pct" id="loading-progress-percent">0<small>%</small></div>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="loading-progress-fill"></div></div>
+          <div class="progress-meta">
+            <span id="loading-files-count">Ожидание</span>
+            <span id="loading-speed">0 B/s</span>
+            <span id="loading-size">—</span>
+          </div>
+        </section>
+
+        <section class="console-panel panel" id="loading-console-panel">
+          <div class="console-head">
+            <h4>Консоль</h4>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <button class="btn btn-ghost" id="upload-log-btn" style="font-size: 11px; padding: 2px 8px; height: 26px; display: flex; align-items: center; gap: 4px;">Загрузить в mclogs</button>
+              <span class="chip" id="autoscroll-toggle" style="cursor: pointer; user-select: none;" title="Нажмите, чтобы включить/выключить автопрокрутку">автопрокрутка</span>
+            </div>
+          </div>
+          <div class="console-out" id="loading-console-output"></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="load-foot">
+      <div></div>
+      <div class="acts">
+        <button class="btn btn-ghost" id="loading-cancel-btn">Отменить</button>
+        <button class="btn btn-primary" id="loading-collapse-btn">Свернуть</button>
+      </div>
+    </div>
+  </div>
+</section>

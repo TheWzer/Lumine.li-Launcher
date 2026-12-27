@@ -1,0 +1,112 @@
+<section class="screen settings" id="screen-settings">
+  <div class="settings">
+    <div class="bar">
+      <button class="btn btn-ghost back" id="settings-back-btn">
+        <svg class="ico"><use href="#i-back"/></svg>Назад
+      </button>
+      <div class="bar-sep"></div>
+      <h2>Настройки</h2>
+      <div class="bar-actions">
+        <button class="btn btn-quiet" id="settings-reset-btn">Сбросить</button>
+        <button class="btn btn-primary" id="settings-save-btn">Сохранить</button>
+      </div>
+    </div>
+
+    <div class="settings-grid">
+      <aside class="tabs panel">
+        <button class="tab active" data-tab="general">
+          <svg class="ico"><use href="#i-sliders"/></svg>Общие
+        </button>
+        <button class="tab" data-tab="game">
+          <svg class="ico"><use href="#i-play"/></svg>Игра
+        </button>
+        <button class="tab" data-tab="look">
+          <svg class="ico"><use href="#i-palette"/></svg>Оформление
+        </button>
+        <button class="tab" data-tab="about">
+          <svg class="ico"><use href="#i-info"/></svg>О лаунчере
+        </button>
+        <div class="tabs-sep"></div>
+        <button class="tab tab-link" id="tab-profile-link">
+          <svg class="ico"><use href="#i-user"/></svg>Профиль
+        </button>
+        <div class="tabs-foot">Версия <span id="launcher-version">4.1.5</span></div>
+      </aside>
+
+      <div class="settings-body panel">
+        <!-- General Tab -->
+        <div class="tab-panel active" id="tab-general">
+          <div class="panel-title">Общие</div>
+          <div class="panel-sub">Как лаунчер ведёт себя при запуске и закрытии.</div>
+          <div class="group">
+            <div class="row">
+              <div class="row-text"><b>Язык интерфейса</b><span>Применяется сразу после сохранения.</span></div>
+              <div class="row-ctl"><select class="select" id="lang-select"><option value="ru">Русский</option><option value="en">English</option><option value="uk">Українська</option></select></div>
+            </div>
+            <div class="row">
+              <div class="row-text"><b>Проверять обновления</b><span>При запуске лаунчер сам проверяет новую версию.</span></div>
+              <div class="row-ctl"><button class="toggle on" id="check-updates-toggle" aria-label="Проверка обновлений"></button></div>
+            </div>
+            <div class="row">
+              <div class="row-text"><b>Скрывать лаунчер при игре</b><span>Окно закрывается, когда Minecraft запускается.</span></div>
+              <div class="row-ctl"><button class="toggle" id="close-launcher-toggle" aria-label="Скрывать при игре"></button></div>
+            </div>
+            <div class="row">
+              <div class="row-text"><b>Скрывать лаунчер в трее</b><span>Позволяет свернуть окно и вернуть его через системный трей.</span></div>
+              <div class="row-ctl"><button class="toggle" id="tray-toggle" aria-label="Скрывать лаунчер в трее"></button></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Game Tab -->
+        <div class="tab-panel" id="tab-game">
+          <div class="panel-title">Игра</div>
+          <div class="panel-sub">Параметры запуска Minecraft. Изменения применятся при следующем запуске.</div>
+          <div class="group">
+            <div class="row">
+              <div class="row-text">
+                <b>Выделенная память</b>
+                <span id="ram-info">Доступно 16 ГБ из системы.</span>
+              </div>
+              <div class="row-ctl">
+                <div class="range-wrap">
+                  <input class="range" id="ram-range" type="range" min="2" max="12" value="6" style="--p:40%">
+                  <div class="range-value" id="ram-value">6 <small>ГБ</small></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="note">
+            <svg class="ico"><use href="#i-shield"/></svg>
+            Проверка целостности файлов запускается автоматически перед каждой игрой.
+          </div>
+        </div>
+
+        <!-- Appearance Tab -->
+        <div class="tab-panel" id="tab-look">
+          <div class="panel-title">Оформление</div>
+          <div class="panel-sub">Внешний вид лаунчера. Все темы используют один и тот же тёмный фон.</div>
+          <div class="group">
+            <div class="row"><div class="row-text"><b>Тема</b><span>Тёмная — рекомендованная.</span></div><div class="row-ctl"><div class="seg"><button class="active" data-theme="dark">Тёмная</button><button data-theme="system">Системная</button></div></div></div>
+            <div class="row"><div class="row-text"><b>Прозрачность панелей</b><span>Влияет на читаемость на светлых участках фона.</span></div><div class="row-ctl"><div class="range-wrap"><input class="range" id="panel-opacity" type="range" min="0" max="100" value="46" data-unit="%" style="--p:46%"><div class="range-value" id="panel-opacity-value">46 <small>%</small></div></div></div></div>
+            <div class="row"><div class="row-text"><b>Размытие фона</b><span>Сила размытия подложки панелей.</span></div><div class="row-ctl"><div class="range-wrap"><input class="range" id="panel-blur" type="range" min="0" max="40" value="26" data-unit=" px" style="--p:65%"><div class="range-value" id="panel-blur-value">26 <small>px</small></div></div></div></div>
+            <div class="row"><div class="row-text"><b>Акцентный цвет</b><span>Используется в прогрессе и активных элементах.</span></div><div class="row-ctl"><div class="seg" id="accent-seg"><button class="active" data-accent="lumine">Lumine</button><button data-accent="ice">Лёд</button><button data-accent="graphite">Графит</button></div></div></div>
+          </div>
+          <div class="note"><svg class="ico"><use href="#i-palette"/></svg>Акцент меняет только прогресс, индикаторы и активные элементы.</div>
+        </div>
+
+        <!-- About Tab -->
+        <div class="tab-panel" id="tab-about">
+          <div class="panel-title">О лаунчере</div>
+          <div class="panel-sub">Сборка Lumine.li <span id="launcher-version-about">4.1.5</span> · Tauri · Azuriom.</div>
+          <div class="group">
+            <div class="row update-row"><div class="row-text"><b>Обновления</b><span>Установлена последняя версия.</span></div><div class="row-ctl"><span class="chip status-chip"><span class="dot"></span>актуально</span></div></div>
+            <div class="row"><div class="row-text"><b>Проверить обновления</b><span>Лаунчер сам проверяет их при запуске.</span></div><div class="row-ctl"><button class="btn btn-ghost" id="check-btn" style="height:34px;font-size:11px">Проверить</button></div></div>
+            <div class="row"><div class="row-text"><b>Журнал и диагностика</b><span>Пригодится, если игра не запускается.</span></div><div class="row-ctl"><button class="btn btn-ghost" id="folder-btn" style="height:34px;font-size:11px">Открыть папку</button></div></div>
+            <div class="row"><div class="row-text"><b>Лицензия и авторы</b><span>Сборка на базе CentralCorp Launcher · Azuriom.</span></div><div class="row-ctl"><button class="btn btn-ghost" style="height:34px;font-size:11px">Открыть</button></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

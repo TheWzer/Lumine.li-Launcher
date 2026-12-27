@@ -1,0 +1,27 @@
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <link rel="stylesheet" href="assets/css/index.css">
+        <script>
+            window.pkgInfo = {
+                preductname: 'Lumine.li',
+                version: '4.1.2',
+                settings: 'https://lumine.li',
+                env: 'azuriom',
+                repository: {
+                    type: 'git',
+                    url: 'git+https://github.com/TheWzer/Launcher.git'
+                }
+            };
+        </script>
+    </head>
+    <body>
+        <div id="splash" style="display:none">
+            <img class="splash" src="assets/images/icon.png" />
+            <img class="splash-center" src="assets/images/center-logo.svg" />
+            <p class="message" id="update-message"></p>
+            <progress value="0" max="0"></progress>
+        </div>
+        <script src="assets/js/index.js" type="module"></script>
+    </body>
+</html>

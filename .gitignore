@@ -1,0 +1,14 @@
+/target
+/src-tauri/target/
+/backend/target/
+backend/.env
+backend/
+backend/.cargo/
+backend/.rustup/
+backend/data/
+backend/logs/
+backend/run/
+backend/updates/
+backend/build-versions.json
+backend/profiles/.manifests/
+*.backup

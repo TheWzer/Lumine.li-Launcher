@@ -1,0 +1,32 @@
+.launch-dialog{margin:auto;width:480px;padding:24px;border:1px solid var(--line-strong);border-radius:16px;background:#14191c;color:var(--text)}
+.launch-dialog form,.launch-dialog label{display:flex;flex-direction:column;gap:8px}
+.launch-dialog form{gap:12px;margin-top:16px}
+.launch-dialog input,.launch-dialog textarea{padding:9px;background:#0c1012;color:var(--text);border:1px solid var(--line);border-radius:8px;font:inherit}
+#skin-stage canvas{position:relative;z-index:1}
+#game-message{font-size:11px;color:var(--muted)}
+.optional-files-list{display:flex;flex-direction:column;gap:8px;margin:16px 0;max-height:300px;overflow:auto}
+.optional-file-row{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025);cursor:pointer}
+.optional-file-row input{accent-color:var(--accent);width:16px;height:16px}
+.optional-file-copy{display:flex;flex-direction:column;gap:3px}
+.optional-file-copy b{font-size:12px}
+.optional-file-copy small{color:var(--muted);font-size:10px}
+#loading-console-output{padding:14px 16px;background:rgba(5,8,10,.72);font:11px/1.65 ui-monospace,"Cascadia Code","SFMono-Regular",Consolas,monospace;color:#d4dde2}
+#loading-console-output .console-line{display:grid;grid-template-columns:74px 54px minmax(120px,auto) minmax(0,1fr);align-items:baseline;gap:9px;padding:2px 6px;border-radius:4px;white-space:pre-wrap;overflow-wrap:break-word}
+#loading-console-output .console-line.plain{display:block}
+#loading-console-output .console-line:hover{background:rgba(255,255,255,.035)}
+#loading-console-output .console-time{color:#71818a;font-variant-numeric:tabular-nums}
+#loading-console-output .console-level{font-size:9px;font-weight:700;letter-spacing:.08em;color:#93a1a8}
+#loading-console-output .console-source{color:#a992c5}
+#loading-console-output .console-message{color:#d4dde2;min-width:0}
+#loading-console-output .level-info .console-level{color:#6ed7e8}
+#loading-console-output .level-info .console-message{color:#dce7eb}
+#loading-console-output .level-warn .console-level,#loading-console-output .level-warning .console-level{color:#f3bd65}
+#loading-console-output .level-warn .console-message,#loading-console-output .level-warning .console-message{color:#e8c98c}
+#loading-console-output .level-error .console-level,#loading-console-output .level-fatal .console-level{color:#ff737d}
+#loading-console-output .level-error .console-message,#loading-console-output .level-fatal .console-message{color:#ff9a9f}
+#loading-console-output .level-debug .console-level,#loading-console-output .level-trace .console-level{color:#b79af0}
+#loading-console-output .level-success .console-level,#loading-console-output .level-success .console-message{color:#7fd9a9}
+@media(max-width:700px){#loading-console-output .console-line{grid-template-columns:58px 46px 1fr;gap:6px}#loading-console-output .console-source{display:none}}
+.server{text-align:left}
+
+[hidden]{display:none!important}
