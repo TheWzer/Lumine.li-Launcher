@@ -91,7 +91,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/tauri-cli
-          key: tauri-cli-${{ runner.os }}-2.13.1
+          key: tauri-cli-${{ runner.os }}-${{ runner.arch }}-${{ inputs.target }}-2.13.1
 
       - name: Add Tauri CLI to PATH
         shell: bash
