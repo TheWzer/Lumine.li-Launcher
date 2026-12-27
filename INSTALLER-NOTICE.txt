@@ -1,0 +1,41 @@
+Lumine.li Launcher — MIT License and Privacy Notice
+
+LICENSE
+
+Copyright (c) 2026 TheWzer
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+PRIVACY NOTICE
+
+When you sign in, the launcher sends your username or email, password, optional
+two-factor code, and operating-system machine identifier over HTTPS to the
+configured Lumine.li LaunchServer. The service uses these data for account
+authentication and HWID checks. The launcher does not save your password.
+
+If you enable "Remember me", the returned session token is saved in the
+operating-system credential store. Launcher settings and installed game files
+remain in the local application data directory. The launcher does not include
+analytics or advertising telemetry.
+
+The launcher also requests game profiles and files, checks for launcher
+updates, downloads Minecraft metadata/assets and Java runtime files, and
+queries api.mcsrvstat.us with the selected public game-server address to show
+server status. See PRIVACY.md in the source repository for details and support
+information.

@@ -1,24 +1,23 @@
-# RustLauncher
+# Lumine.li Launcher
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE).
+Tauri desktop launcher for the Lumine.li Minecraft community. The Rust client provides account sign-in, profile selection, Minecraft file installation and repair, optional profile files, file verification, server status, and launcher update checks. The LaunchServer backend is maintained and deployed separately from this repository.
 
-Оболочка Tauri с Rust backend и локальным HTML/CSS/JS интерфейсом.
+## Build
 
-## Запуск
+Install the prerequisites for Tauri 2 and Rust, then build from the src-tauri directory:
 
-Из этой папки выполните `cargo run --manifest-path src-tauri/Cargo.toml`.
-Для Linux потребуются системные зависимости Tauri 2, включая GTK 3 и WebKitGTK 4.1. Версия Rust закреплена в `rust-toolchain.toml`.
+    cargo tauri build --ci
 
-## Использование
+GitHub Actions builds Linux, Windows, Apple Silicon macOS, and Intel macOS installers from this repository. LaunchServer dispatches the workflow and receives the published artifacts. The workflow source is in .github/workflows/launcher-build.yml.
 
-Выберите сервер и откройте «Настроить запуск». Укажите путь к установленному исполняемому файлу, рабочую папку и аргументы по одному на строку. В аргументах `{ram}` заменяется значением памяти в ГБ. Затем нажмите «Играть». Вывод доступен в консоли. При закрытии лаунчера запущенный им процесс останавливается.
+## Privacy
 
-Список серверов хранится в `src/assets/servers.json`, новости — в `src/assets/news.json`. Новость содержит поля `title`, `content` и необязательное `publish_date`. Эти данные включаются в сборку. Параметры запуска и оформления сохраняются в пользовательской папке конфигурации приложения.
+See PRIVACY.md for account, HWID, update, game-file, and server-status data handled by the launcher. Windows installers also display the installer privacy notice before installation.
 
-Публичная конфигурация и RSS загружаются с адреса из `src/assets/api.json` по путям `api/centralcorp/options` и `api/rss`. Локальные JSON используются при недоступности API. Статус серверов запрашивается через `api.mcsrvstat.us`, которому передаётся адрес игрового сервера. Показатель Ping отражает время ответа этого сервиса. Статусы обновляются раз в минуту, конфигурация и новости — раз в пять минут.
+## Code signing policy
 
-## Ограничения
+See CODE_SIGNING.md for build provenance and release approval roles. GitHub Actions produces release artifacts from this source. The project is preparing a SignPath Foundation application; builds are not currently signed by SignPath.
 
-Автоматическая установка и обновление игры, авторизация, управление аккаунтами и защита файлов из Electron-проекта пока отсутствуют. Для запуска требуется готовая локальная установка и корректные аргументы её запуска.
-# Lumine.li-Launcher
-# Lumine.li-Launcher
+## License
+
+The launcher is licensed under the MIT License (LICENSE).

@@ -11,6 +11,7 @@ on:
           - linux
           - windows
           - macos
+          - macos-intel
       version:
         description: Version from src-tauri/tauri.conf.json
         required: true
@@ -25,7 +26,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ${{ inputs.target == 'windows' && 'windows-2025' || inputs.target == 'macos' && 'macos-15' || 'ubuntu-24.04' }}
+    runs-on: ${{ inputs.target == 'windows' && 'windows-2025' || inputs.target == 'macos-intel' && 'macos-15-intel' || inputs.target == 'macos' && 'macos-15' || 'ubuntu-24.04' }}
     steps:
       - name: Checkout launcher
         uses: actions/checkout@v4
@@ -167,8 +168,8 @@ jobs:
           if target == "windows":
               platform = "windows-x86_64"
               candidates = [p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in (".msi", ".exe")]
-          elif target == "macos":
-              platform = "macos-aarch64"
+          elif target in ("macos", "macos-intel"):
+              platform = "macos-aarch64" if target == "macos" else "macos-x86_64"
               candidates = [p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in (".dmg", ".zip")]
           else:
               platform = "linux-x86_64"

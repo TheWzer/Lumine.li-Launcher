@@ -96,8 +96,10 @@ fn launcher_update_platform() -> Result<&'static str, String> {
     {
         return if cfg!(target_arch = "aarch64") {
             Ok("macos-aarch64-dmg")
+        } else if cfg!(target_arch = "x86_64") {
+            Ok("macos-x86_64-dmg")
         } else {
-            Err("Обновление лаунчера пока не собрано для Intel Mac".into())
+            Err("Обновление лаунчера не собрано для этой архитектуры Mac".into())
         };
     }
     #[cfg(target_os = "linux")]

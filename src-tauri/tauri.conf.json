@@ -11,5 +11,5 @@
       "resizable": false, "decorations": false, "url": "shell.html"
     }]
   },
-  "bundle": { "active": true, "targets": "all", "icon": ["icons/icon.png", "icons/icon.ico", "icons/icon.icns"] }
+  "bundle": { "active": true, "targets": "all", "licenseFile": "../INSTALLER-NOTICE.txt", "icon": ["icons/icon.png", "icons/icon.ico", "icons/icon.icns"] }
 }
