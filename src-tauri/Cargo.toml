@@ -18,6 +18,7 @@ sha2 = "0.10"
 zip = { version = "2", default-features = false, features = ["deflate"] }
 tar = "0.4"
 flate2 = "1"
+tokio = { version = "1", features = ["fs", "io-util", "sync", "rt"] }
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }

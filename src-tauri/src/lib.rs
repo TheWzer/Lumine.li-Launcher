@@ -6,10 +6,12 @@ use std::{
     io::{BufRead, BufReader, Cursor, Write},
     path::{Component, Path, PathBuf},
     process::{Child, Command, Stdio},
-    sync::Mutex,
+    sync::atomic::{AtomicU64, Ordering},
+    sync::{Arc, Mutex},
     time::{Duration, Instant},
 };
 use tauri::{AppHandle, Emitter, Manager, State, WebviewWindow};
+use tokio::io::AsyncReadExt;
 
 mod auth;
 mod public_api;
@@ -545,7 +547,7 @@ async fn download_to(
     client: &reqwest::Client,
     url: &str,
     path: &Path,
-    progress: Option<(&str, usize, usize, &str, u64, u64)>,
+    progress: Option<(&str, usize, usize, &str, u64, u64, Option<Arc<AtomicU64>>)>,
 ) -> Result<u64, String> {
     if path.is_file() {
         return Ok(0);
@@ -556,7 +558,7 @@ async fn download_to(
         .await
         .map_err(|error| error.to_string())?
         .error_for_status()
-        .map_err(|error| error.to_string())?;
+        .map_err(|error| format!("Не удалось начать загрузку {url}: {error}"))?;
     let total_bytes = response.content_length().unwrap_or(0);
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent).map_err(|error| error.to_string())?;
@@ -565,19 +567,30 @@ async fn download_to(
     let mut output = std::fs::File::create(&temp).map_err(|error| error.to_string())?;
     let mut response = response;
     let mut downloaded = 0u64;
-    while let Some(chunk) = response.chunk().await.map_err(|error| error.to_string())? {
+    while let Some(chunk) = response
+        .chunk()
+        .await
+        .map_err(|error| format!("Ошибка передачи файла {url}: {error}"))?
+    {
         output
             .write_all(&chunk)
             .map_err(|error| error.to_string())?;
         downloaded += chunk.len() as u64;
-        if let Some((stage, current, total, file, completed_before, overall_total)) = progress {
+        if let Some((stage, current, total, file, completed_before, overall_total, ref aggregate)) =
+            progress
+        {
+            let progress_bytes = if let Some(aggregate) = aggregate {
+                aggregate.fetch_add(chunk.len() as u64, Ordering::Relaxed) + chunk.len() as u64
+            } else {
+                completed_before + downloaded
+            };
             let _ = app.emit(
                 "launch-progress",
                 LaunchProgress {
                     current,
                     total,
                     file: file.into(),
-                    downloaded_bytes: completed_before + downloaded,
+                    downloaded_bytes: progress_bytes,
                     total_bytes: overall_total,
                     stage: stage.into(),
                 },
@@ -658,6 +671,7 @@ async fn install_profile_libraries(
                         &artifact.path,
                         downloaded_bytes,
                         total_bytes,
+                        None,
                     )),
                 )
                 .await?;
@@ -709,6 +723,7 @@ async fn install_profile_libraries(
                     &artifact.path,
                     downloaded_bytes,
                     total_bytes,
+                    None,
                 )),
             )
             .await?;
@@ -813,7 +828,7 @@ async fn install_vanilla(
             .join("versions")
             .join(version)
             .join(format!("{version}.jar")),
-        Some(("client", 1, 1, "Minecraft client", 0, client_size)),
+        Some(("client", 1, 1, "Minecraft client", 0, client_size, None)),
     )
     .await?;
     install_profile_libraries(app, client, game_dir, &metadata).await?;
@@ -872,6 +887,7 @@ async fn install_vanilla(
                     name,
                     downloaded_asset_bytes,
                     total_asset_bytes,
+                    None,
                 )),
             )
             .await
@@ -1089,6 +1105,7 @@ async fn install_server_manifest(
             stage: "profile".into(),
         },
     );
+    let mut pending = Vec::new();
     for (index, (file, force_update)) in eligible.iter().enumerate() {
         let destination = game_dir.join(&file.path);
         if destination.is_file() {
@@ -1096,10 +1113,8 @@ async fn install_server_manifest(
                 downloaded_bytes = downloaded_bytes.saturating_add(file.size);
                 continue;
             }
-            let existing = std::fs::read(&destination).map_err(|error| error.to_string())?;
-            if existing.len() as u64 == file.size
-                && format!("{:x}", Sha1::digest(&existing)).eq_ignore_ascii_case(&file.sha1)
-            {
+            let (existing_size, existing_hash) = file_sha1(&destination).await?;
+            if existing_size == file.size && existing_hash.eq_ignore_ascii_case(&file.sha1) {
                 downloaded_bytes += file.size;
                 let _ = app.emit(
                     "launch-progress",
@@ -1124,45 +1139,80 @@ async fn install_server_manifest(
         if let Some(parent) = destination.parent() {
             std::fs::create_dir_all(parent).map_err(|error| error.to_string())?;
         }
-        let downloaded = download_to(
-            app,
-            client,
-            &file.url,
-            &destination,
-            Some((
-                "profile",
-                index + 1,
-                total,
-                &file.path.display().to_string(),
-                downloaded_bytes,
-                total_bytes,
-            )),
-        )
-        .await?;
-        let bytes = std::fs::read(&destination).map_err(|error| error.to_string())?;
-        if bytes.len() as u64 != file.size
-            || !format!("{:x}", Sha1::digest(&bytes)).eq_ignore_ascii_case(&file.sha1)
-        {
-            return Err(format!(
-                "Проверка загруженного файла не пройдена: {} (размер {}/{}, SHA-1 {})",
-                file.path.display(),
-                bytes.len(),
-                file.size,
-                format!("{:x}", Sha1::digest(&bytes))
-            ));
+        pending.push((index, (*file).clone(), destination));
+    }
+    let progress_bytes = Arc::new(AtomicU64::new(downloaded_bytes));
+    let semaphore = Arc::new(tokio::sync::Semaphore::new(4));
+    let mut downloads = tokio::task::JoinSet::new();
+    for (index, file, destination) in pending {
+        let app = app.clone();
+        let client = client.clone();
+        let semaphore = semaphore.clone();
+        let progress_bytes = progress_bytes.clone();
+        downloads.spawn(async move {
+            let _permit = semaphore
+                .acquire_owned()
+                .await
+                .map_err(|error| error.to_string())?;
+            let label = file.path.display().to_string();
+            download_to(
+                &app,
+                &client,
+                &file.url,
+                &destination,
+                Some((
+                    "profile",
+                    index + 1,
+                    total,
+                    &label,
+                    0,
+                    total_bytes,
+                    Some(progress_bytes),
+                )),
+            )
+            .await
+            .map_err(|error| format!("{}: {error}", file.path.display()))?;
+            let (size, hash) = file_sha1(&destination).await?;
+            if size != file.size || !hash.eq_ignore_ascii_case(&file.sha1) {
+                return Err(format!(
+                    "Проверка загруженного файла не пройдена: {} (размер {}/{}, SHA-1 {})",
+                    file.path.display(),
+                    size,
+                    file.size,
+                    hash
+                ));
+            }
+            Ok::<_, String>((index + 1, label))
+        });
+    }
+    let mut completed = 0usize;
+    while let Some(result) = downloads.join_next().await {
+        match result {
+            Ok(Ok((index, file))) => {
+                completed += 1;
+                let _ = app.emit(
+                    "launch-progress",
+                    LaunchProgress {
+                        current: index.max(completed),
+                        total,
+                        file,
+                        downloaded_bytes: progress_bytes.load(Ordering::Relaxed),
+                        total_bytes,
+                        stage: "profile".into(),
+                    },
+                );
+            }
+            Ok(Err(error)) => {
+                downloads.abort_all();
+                return Err(error);
+            }
+            Err(error) => {
+                downloads.abort_all();
+                return Err(format!(
+                    "Ошибка параллельной загрузки файлов клиента: {error}"
+                ));
+            }
         }
-        downloaded_bytes += downloaded;
-        let _ = app.emit(
-            "launch-progress",
-            LaunchProgress {
-                current: index + 1,
-                total,
-                file: file.path.display().to_string(),
-                downloaded_bytes,
-                total_bytes,
-                stage: "profile".into(),
-            },
-        );
     }
     Ok(())
 }
@@ -1212,6 +1262,27 @@ fn path_matches(path: &str, rule: &str) -> bool {
             || path
                 .strip_prefix(rule)
                 .is_some_and(|tail| tail.starts_with('/')))
+}
+
+async fn file_sha1(path: &Path) -> Result<(u64, String), String> {
+    let mut file = tokio::fs::File::open(path)
+        .await
+        .map_err(|error| error.to_string())?;
+    let mut digest = Sha1::new();
+    let mut size = 0u64;
+    let mut buffer = vec![0u8; 1024 * 1024];
+    loop {
+        let count = file
+            .read(&mut buffer)
+            .await
+            .map_err(|error| error.to_string())?;
+        if count == 0 {
+            break;
+        }
+        size += count as u64;
+        digest.update(&buffer[..count]);
+    }
+    Ok((size, format!("{:x}", digest.finalize())))
 }
 
 fn profile_optional_rules(entries: &[serde_json::Value]) -> Vec<(String, Vec<String>, bool)> {
@@ -1269,7 +1340,9 @@ async fn prepare_game(
         .query_pairs_mut()
         .append_pair("server_id", &server_id);
     let client = reqwest::Client::builder()
-        .timeout(Duration::from_secs(60))
+        // This client also streams large profile files (including 200+ MB packs).
+        // reqwest's timeout covers the whole body, not just connecting to the server.
+        .timeout(Duration::from_secs(15 * 60))
         .build()
         .map_err(|e| e.to_string())?;
     let manifest_value = client
