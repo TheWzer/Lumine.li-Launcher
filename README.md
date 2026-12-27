@@ -1,5 +1,7 @@
 # RustLauncher
 
+This project is licensed under the MIT License. See [LICENSE](LICENSE).
+
 Оболочка Tauri с Rust backend и локальным HTML/CSS/JS интерфейсом.
 
 ## Запуск
