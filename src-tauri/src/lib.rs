@@ -554,6 +554,8 @@ async fn download_to(
     }
     let response = client
         .get(url)
+        .header(reqwest::header::CACHE_CONTROL, "no-cache, no-store")
+        .header(reqwest::header::PRAGMA, "no-cache")
         .send()
         .await
         .map_err(|error| error.to_string())?
@@ -1155,10 +1157,16 @@ async fn install_server_manifest(
                 .await
                 .map_err(|error| error.to_string())?;
             let label = file.path.display().to_string();
+            let mut download_url = reqwest::Url::parse(&file.url)
+                .map_err(|error| format!("Некорректный URL файла {}: {error}", file.path.display()))?;
+            download_url
+                .query_pairs_mut()
+                .append_pair("launcher_sha1", &file.sha1);
+            let download_url = download_url.to_string();
             download_to(
                 &app,
                 &client,
-                &file.url,
+                &download_url,
                 &destination,
                 Some((
                     "profile",
@@ -1175,11 +1183,12 @@ async fn install_server_manifest(
             let (size, hash) = file_sha1(&destination).await?;
             if size != file.size || !hash.eq_ignore_ascii_case(&file.sha1) {
                 return Err(format!(
-                    "Проверка загруженного файла не пройдена: {} (размер {}/{}, SHA-1 {})",
+                    "Проверка загруженного файла не пройдена: {} (размер {}/{}, SHA-1 получен {}, ожидался {})",
                     file.path.display(),
                     size,
                     file.size,
-                    hash
+                    hash,
+                    file.sha1
                 ));
             }
             Ok::<_, String>((index + 1, label))
