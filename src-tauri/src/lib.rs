@@ -552,6 +552,53 @@ async fn download_to(
     if path.is_file() {
         return Ok(0);
     }
+    let mut last_error = String::new();
+    for attempt in 1..=4 {
+        match download_once(
+            app,
+            client,
+            url,
+            path,
+            progress.as_ref().map(|value| {
+                (
+                    value.0,
+                    value.1,
+                    value.2,
+                    value.3,
+                    value.4,
+                    value.5,
+                    value.6.clone(),
+                )
+            }),
+        )
+        .await
+        {
+            Ok(downloaded) => return Ok(downloaded),
+            Err(error) => {
+                last_error = error;
+                if attempt < 4 {
+                    emit_game(
+                        app,
+                        "warn",
+                        format!("Загрузка оборвалась, повтор {attempt}/3: {url}"),
+                    );
+                    tokio::time::sleep(Duration::from_secs(attempt as u64)).await;
+                }
+            }
+        }
+    }
+    Err(format!(
+        "Загрузка не удалась после 4 попыток: {url}: {last_error}"
+    ))
+}
+
+async fn download_once(
+    app: &AppHandle,
+    client: &reqwest::Client,
+    url: &str,
+    path: &Path,
+    progress: Option<(&str, usize, usize, &str, u64, u64, Option<Arc<AtomicU64>>)>,
+) -> Result<u64, String> {
     let response = client
         .get(url)
         .header(reqwest::header::CACHE_CONTROL, "no-cache, no-store")
@@ -582,7 +629,7 @@ async fn download_to(
             progress
         {
             let progress_bytes = if let Some(aggregate) = aggregate {
-                aggregate.fetch_add(chunk.len() as u64, Ordering::Relaxed) + chunk.len() as u64
+                aggregate.load(Ordering::Relaxed) + downloaded
             } else {
                 completed_before + downloaded
             };
@@ -607,6 +654,9 @@ async fn download_to(
     }
     output.sync_all().map_err(|error| error.to_string())?;
     std::fs::rename(temp, path).map_err(|error| error.to_string())?;
+    if let Some((_, _, _, _, _, _, Some(aggregate))) = progress {
+        aggregate.fetch_add(downloaded, Ordering::Relaxed);
+    }
     Ok(downloaded)
 }
 
@@ -1815,6 +1865,7 @@ fn open_site(url: String) -> Result<(), String> {
         "https://lumine.li/shop",
         "https://lumine.li/wiki",
         "https://lumine.li/support",
+        "https://github.com/TheWzer/Lumine.li-Launcher/blob/main/PRIVACY.md",
     ];
     if !allowed.contains(&url.trim_end_matches('/')) {
         return Err("Неизвестная ссылка".into());
