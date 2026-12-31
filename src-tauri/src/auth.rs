@@ -4,6 +4,65 @@ use serde_json::{json, Value};
 use std::sync::Mutex;
 use tauri::State;
 
+fn disk_serial_hwid() -> Option<String> {
+    #[cfg(target_os = "windows")]
+    let output = std::process::Command::new("powershell.exe")
+        .args([
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "Get-CimInstance Win32_DiskDrive | Select-Object -First 1 -ExpandProperty SerialNumber",
+        ])
+        .output()
+        .ok()?;
+
+    #[cfg(target_os = "linux")]
+    let output = std::process::Command::new("lsblk")
+        .args(["-dn", "-o", "SERIAL"])
+        .output()
+        .ok()?;
+
+    #[cfg(target_os = "macos")]
+    let output = std::process::Command::new("ioreg")
+        .args(["-r", "-c", "IOBlockStorageDevice", "-d", "2"])
+        .output()
+        .ok()?;
+
+    #[cfg(not(any(target_os = "windows", target_os = "linux", target_os = "macos")))]
+    return None;
+
+    #[cfg(target_os = "macos")]
+    let value = String::from_utf8_lossy(&output.stdout)
+        .lines()
+        .find_map(|line| {
+            let (_, serial) = line.split_once("Serial Number")?;
+            let serial = serial.split_once('=')?.1.trim().trim_matches('"');
+            (!serial.is_empty()).then_some(serial.to_owned())
+        });
+
+    #[cfg(any(target_os = "windows", target_os = "linux"))]
+    let value = String::from_utf8_lossy(&output.stdout)
+        .lines()
+        .map(str::trim)
+        .find(|serial| !serial.is_empty())
+        .map(str::to_owned);
+
+    value.filter(|serial| {
+        !serial.eq_ignore_ascii_case("unknown")
+            && !serial.eq_ignore_ascii_case("none")
+            && serial.len() <= 255
+    })
+}
+
+fn launcher_hwid() -> Result<String, String> {
+    // Keep the Azuriom/CentralCorp hwDiskId identity used by the Electron launcher,
+    // so existing registrations and admin HWID bans continue to match.
+    disk_serial_hwid()
+        .or_else(|| machine_uid::get().ok())
+        .filter(|value| !value.trim().is_empty())
+        .ok_or_else(|| "Не удалось получить идентификатор диска для HWID".into())
+}
+
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 pub struct Account {
     pub access_token: String,
@@ -150,7 +209,7 @@ pub async fn login(
     let response = checked_json(response).await?;
     let mut result = parse_auth_response(response)?;
     if let AuthResult::Authenticated { account } = &mut result {
-        let hwid = machine_uid::get().map_err(|error| error.to_string())?;
+        let hwid = launcher_hwid()?;
         let client = reqwest::Client::builder()
             .timeout(std::time::Duration::from_secs(5))
             .build()
@@ -178,7 +237,7 @@ pub async fn login(
                     .join("api/centralcorp/hwid/register")
                     .map_err(|error| error.to_string())?,
             )
-            .json(&json!({"hwDiskId": hwid}))
+            .json(&json!({"hwDiskId": hwid, "uuid": account.uuid}))
             .send()
             .await
             .map_err(|error| error.to_string())?;
