@@ -1927,9 +1927,38 @@ fn open_update_download(url: String) -> Result<(), String> {
         .map_err(|error| error.to_string())
 }
 
+#[tauri::command]
+async fn install_launcher_update(app: AppHandle) -> Result<bool, String> {
+    use tauri_plugin_updater::UpdaterExt;
+
+    let updater = app
+        .updater_builder()
+        .timeout(Duration::from_secs(30 * 60))
+        .build()
+        .map_err(|error| error.to_string())?;
+    let Some(update) = updater.check().await.map_err(|error| error.to_string())? else {
+        return Ok(false);
+    };
+    update
+        .download_and_install(|_, _| {}, || {})
+        .await
+        .map_err(|error| error.to_string())?;
+
+    #[cfg(target_os = "windows")]
+    {
+        // On Windows, the updater launches the installer and exits the current app.
+        Ok(true)
+    }
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    {
+        app.restart()
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(GameProcess::default())
         .manage(GameEvents::default())
         .manage(auth::AuthSession::default())
@@ -1945,6 +1974,7 @@ pub fn run() {
             take_game_events,
             open_site,
             open_update_download,
+            install_launcher_update,
             auth::login,
             auth::current_account,
             auth::logout,

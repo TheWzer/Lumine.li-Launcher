@@ -36,6 +36,7 @@ jobs:
         env:
           LAUNCHER_API_URL: ${{ secrets.LAUNCHER_API_URL }}
           LAUNCHER_ADMIN_TOKEN: ${{ secrets.LAUNCHER_ADMIN_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         run: |
           LAUNCHER_API_URL="${LAUNCHER_API_URL//$'\r'/}"
           LAUNCHER_API_URL="${LAUNCHER_API_URL//$'\n'/}"
@@ -47,6 +48,10 @@ jobs:
           fi
           if [[ -z "$LAUNCHER_ADMIN_TOKEN" ]]; then
             echo "::error::Set Actions secret LAUNCHER_ADMIN_TOKEN to the LaunchServer ADMIN_TOKEN."
+            exit 1
+          fi
+          if [[ -z "$TAURI_SIGNING_PRIVATE_KEY" ]]; then
+            echo "::error::Set Actions secret TAURI_SIGNING_PRIVATE_KEY to the contents of the Tauri updater private key. Never commit or paste this key into chat."
             exit 1
           fi
           python - <<'PY'
@@ -138,6 +143,8 @@ jobs:
 
       - name: Build native installer
         working-directory: src-tauri
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         run: cargo tauri build --ci
 
       - name: Upload installers to LaunchServer
@@ -165,6 +172,35 @@ jobs:
           if any(ord(char) < 33 or ord(char) > 126 for char in token):
               raise SystemExit("LAUNCHER_ADMIN_TOKEN contains invalid whitespace/control characters; save only the token value in the secret")
 
+          def upload(platform, version, artifact):
+              url = f"{base_url}/api/admin/updates/{quote(platform, safe='')}/{quote(version, safe='')}"
+              request = Request(url, data=artifact.read_bytes(), method="PUT", headers={
+                  "Authorization": f"Bearer {token}",
+                  "Content-Type": "application/octet-stream",
+                  "x-artifact-name": artifact.name,
+              })
+              try:
+                  with urlopen(request, timeout=600) as response:
+                      print(f"Uploaded {artifact.name} to {platform}: HTTP {response.status}")
+              except HTTPError as error:
+                  if error.code == 401:
+                      raise SystemExit("LaunchServer returned 401: LAUNCHER_ADMIN_TOKEN does not match the Pterodactyl backend ADMIN_TOKEN")
+                  details = error.read().decode("utf-8", errors="replace")
+                  raise SystemExit(f"Upload failed: HTTP {error.code}: {details}")
+
+          def upload_signature(platform, version, signature_file):
+              url = f"{base_url}/api/admin/updates/{quote(platform, safe='')}/{quote(version, safe='')}/signature"
+              request = Request(url, data=signature_file.read_bytes(), method="PUT", headers={
+                  "Authorization": f"Bearer {token}",
+                  "Content-Type": "text/plain; charset=utf-8",
+              })
+              try:
+                  with urlopen(request, timeout=60) as response:
+                      print(f"Uploaded signature for {platform}: HTTP {response.status}")
+              except HTTPError as error:
+                  details = error.read().decode("utf-8", errors="replace")
+                  raise SystemExit(f"Signature upload failed: HTTP {error.code}: {details}")
+
           if target == "windows":
               platform = "windows-x86_64"
               candidates = [p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in (".msi", ".exe")]
@@ -178,32 +214,30 @@ jobs:
           candidates = [p for p in candidates if "tools" not in p.parts and "AppDir" not in p.parts]
           if not candidates:
               raise SystemExit(f"No final installer was found under {root}")
-
           for artifact in sorted(candidates):
-              if artifact.name.endswith(".tar.gz"):
-                  kind = "pacman"
-              else:
-                  kind = "exe" if artifact.suffix.lower() == ".exe" else artifact.suffix.lower().lstrip(".")
-              release_platform = f"{platform}-{kind}"
-              url = f"{base_url}/api/admin/updates/{quote(release_platform, safe='')}/{quote(version, safe='')}"
-              request = Request(
-                  url,
-                  data=artifact.read_bytes(),
-                  method="PUT",
-                  headers={
-                      "Authorization": f"Bearer {token}",
-                      "Content-Type": "application/octet-stream",
-                      "x-artifact-name": artifact.name,
-                  },
-              )
-              try:
-                  with urlopen(request, timeout=600) as response:
-                      print(f"Uploaded {artifact.name}: HTTP {response.status}")
-              except HTTPError as error:
-                  if error.code == 401:
-                      raise SystemExit("LaunchServer returned 401: LAUNCHER_ADMIN_TOKEN does not match the Pterodactyl backend ADMIN_TOKEN")
-                  details = error.read().decode("utf-8", errors="replace")
-                  raise SystemExit(f"Upload failed: HTTP {error.code}: {details}")
+              kind = "pacman" if artifact.name.endswith(".tar.gz") else ("exe" if artifact.suffix.lower() == ".exe" else artifact.suffix.lower().lstrip("."))
+              upload(f"{platform}-{kind}", version, artifact)
+
+          # Upload the exact signed payload consumed by Tauri's updater and its
+          # adjacent minisign signature. Normal installers above remain available.
+          if target == "linux":
+              updater_payloads = [p for p in root.rglob("*") if p.is_file() and p.suffix.lower() == ".appimage" and "tools" not in p.parts and "AppDir" not in p.parts]
+              updater_channel = "linux-x86_64-appimage"
+          elif target == "windows":
+              updater_payloads = [p for p in root.rglob("*") if p.is_file() and p.suffix.lower() == ".exe" and "setup" in p.name.lower() and "tools" not in p.parts]
+              updater_channel = "windows-x86_64-exe"
+          else:
+              updater_payloads = [p for p in root.rglob("*") if p.is_file() and p.name.endswith(".app.tar.gz") and "tools" not in p.parts]
+              updater_channel = f"{platform}-updater"
+
+          if not updater_payloads:
+              raise SystemExit(f"No signed Tauri updater bundle was produced for {target}")
+          for payload in updater_payloads:
+              signature = Path(str(payload) + ".sig")
+              if not signature.is_file():
+                  raise SystemExit(f"Tauri update signature is missing: {signature}")
+              upload(updater_channel, version, payload)
+              upload_signature(updater_channel, version, signature)
 
           if target == "linux":
               installer_script = Path("scripts/install-linux.sh")

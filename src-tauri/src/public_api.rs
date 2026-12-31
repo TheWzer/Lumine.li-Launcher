@@ -95,9 +95,9 @@ fn launcher_update_platform() -> Result<&'static str, String> {
     #[cfg(target_os = "macos")]
     {
         return if cfg!(target_arch = "aarch64") {
-            Ok("macos-aarch64-dmg")
+            Ok("macos-aarch64-updater")
         } else if cfg!(target_arch = "x86_64") {
-            Ok("macos-x86_64-dmg")
+            Ok("macos-x86_64-updater")
         } else {
             Err("Обновление лаунчера не собрано для этой архитектуры Mac".into())
         };

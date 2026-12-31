@@ -13,3 +13,5 @@ Release installers are built from the launcher source in this repository by the 
 ## SignPath status
 
 The project is preparing an application to the SignPath Foundation. No SignPath certificate is currently used and no installer is claimed to be SignPath-signed. If accepted, the published attribution will read: “Free code signing provided by SignPath.io, certificate by SignPath Foundation”.
+
+The updater's minisign key only authenticates Lumine.li Launcher self-update payloads. It is not a Windows Authenticode certificate and does not assert a Windows publisher identity.

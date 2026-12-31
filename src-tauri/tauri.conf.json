@@ -11,5 +11,20 @@
       "resizable": false, "decorations": false, "url": "shell.html"
     }]
   },
-  "bundle": { "active": true, "targets": "all", "licenseFile": "../INSTALLER-NOTICE.txt", "icon": ["icons/icon.png", "icons/icon.ico", "icons/icon.icns"] }
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "licenseFile": "../INSTALLER-NOTICE.txt",
+    "createUpdaterArtifacts": true,
+    "icon": ["icons/icon.png", "icons/icon.ico", "icons/icon.icns"]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQwNkZEQzUwOThDMDE2Nzk\nUldSNUZzQ1lVTnh2MExwMGVpajNwRHZTM3Z2M0hEV3lLM05HZTN5UXN0ejdsY2UyTFJFaHpTK1MK",
+      "endpoints": [
+        "https://launcher-api.lumine.li/api/updates/tauri/{{target}}?current_version={{current_version}}"
+      ],
+      "windows": { "installMode": "passive" }
+    }
+  }
 }

@@ -31,13 +31,20 @@ function renderLauncherUpdate(result) {
     }
     el('brand-title').textContent = `Lumine.li - ${result.currentVersion || '4.1.5'}`;
 }
-async function checkLauncherUpdate() {
+async function checkLauncherUpdate({autoInstall = false} = {}) {
     const button = el('check-btn');
     const message = el('launcher-update-message');
     if (button) { button.disabled = true; button.textContent = 'Проверяю…'; }
     if (message) message.textContent = 'Проверяю наличие новой версии…';
     try {
-        renderLauncherUpdate(await invoke('check_launcher_update'));
+        const result = await invoke('check_launcher_update');
+        renderLauncherUpdate(result);
+        if (result.updateAvailable && autoInstall) {
+            if (message) message.textContent = `Устанавливаю обновление ${result.latestVersion}…`;
+            if (button) { button.disabled = true; button.textContent = 'Обновляю…'; }
+            const installed = await invoke('install_launcher_update');
+            if (!installed && message) message.textContent = 'Обновление уже не требуется.';
+        }
     } catch (error) {
         launcherUpdate = null;
         if (message) message.textContent = 'Проверка обновлений сейчас недоступна.';
@@ -398,8 +405,17 @@ el('check-updates-toggle').onclick = () => {
 };
 el('check-btn').onclick = async () => {
     if (launcherUpdate?.updateAvailable && launcherUpdate.downloadUrl) {
-        try { await invoke('open_update_download', {url:launcherUpdate.downloadUrl}); }
-        catch (error) { el('launcher-update-message').textContent = `Не удалось открыть скачивание: ${error}`; }
+        el('launcher-update-message').textContent = `Устанавливаю обновление ${launcherUpdate.latestVersion}…`;
+        el('check-btn').disabled = true;
+        try {
+            const installed = await invoke('install_launcher_update');
+            if (!installed) await checkLauncherUpdate();
+        }
+        catch (error) {
+            el('launcher-update-message').textContent = `Не удалось установить обновление: ${error}`;
+            el('check-btn').disabled = false;
+            el('check-btn').textContent = 'Повторить';
+        }
     } else {
         await checkLauncherUpdate();
     }
@@ -616,7 +632,7 @@ async function initialize() {
         servers = (await invoke('list_servers')).filter(s => s.enabled !== false); renderServers();
         renderNews(await invoke('list_news'));
     } catch (error) { console.error(error); }
-    if (saved.check_updates !== false) checkLauncherUpdate();
+    if (saved.check_updates !== false) checkLauncherUpdate({autoInstall:true});
     poll();
     refreshPublicData().catch(console.error);
     setInterval(() => refreshStatuses().catch(console.error), 60000);
