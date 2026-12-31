@@ -1615,10 +1615,20 @@ fn launch_game(
         .path()
         .app_data_dir()
         .map_err(|error| error.to_string())?;
-    let java =
-        app_data
-            .join("runtime/java-17/bin")
-            .join(if cfg!(windows) { "java.exe" } else { "java" });
+    let java_bin = app_data.join("runtime/java-17/bin");
+    // java.exe is a console-subsystem executable on Windows: closing its console
+    // also terminates Minecraft. javaw.exe runs the same JVM without opening one.
+    let java = if cfg!(windows) {
+        java_bin.join("javaw.exe")
+    } else {
+        java_bin.join("java")
+    };
+    if !java.is_file() {
+        return Err(format!(
+            "Java runtime executable was not found: {}. Reinstall the launcher runtime.",
+            java.display()
+        ));
+    }
     let mut values = HashMap::from([
         ("auth_player_name".into(), username.clone()),
         ("version_name".into(), version_id.clone()),
