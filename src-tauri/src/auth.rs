@@ -63,6 +63,7 @@ fn launcher_hwid() -> Result<String, String> {
         .ok_or_else(|| "Не удалось получить идентификатор диска для HWID".into())
 }
 
+#[cfg(target_os = "linux")]
 fn read_text(path: &str) -> Option<String> {
     std::fs::read_to_string(path)
         .ok()
